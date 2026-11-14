@@ -1,0 +1,126 @@
+"""
+backend/main.py
+────────────────
+JiraniNet FastAPI application entry point.
+
+Responsibilities
+────────────────
+- Load environment variables from .env (via python-dotenv).
+- Create the FastAPI application with lifespan context manager.
+- Register all API routers.
+- Run database initialisation and idempotent seeding on startup.
+- (Milestone 2+) Start the simulation background thread on startup and
+  stop it cleanly on shutdown.
+
+Running the application
+────────────────────────
+  uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
+
+The --reload flag is for development only.  The simulation thread
+lifecycle management (FR-SIM-004, FR-SIM-005) prevents duplicate threads
+during Uvicorn's development-mode reload.
+"""
+
+import logging
+from contextlib import asynccontextmanager
+from typing import AsyncGenerator
+
+from dotenv import load_dotenv
+
+# Load .env before importing config so environment variables are available.
+load_dotenv()
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+
+from backend.database import init_db, SessionLocal
+from backend.seed.seeder import run as seed_run
+from backend.routers import health
+
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s  %(levelname)-8s  %(name)s  %(message)s",
+)
+logger = logging.getLogger(__name__)
+
+
+# ── Lifespan ──────────────────────────────────────────────────────────────────
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
+    """
+    Application startup and shutdown lifecycle.
+
+    Startup:
+      1. Initialise database tables (idempotent).
+      2. Run idempotent seeder (skips if seed_meta is current).
+      3. (Milestone 2) Start simulation background thread.
+
+    Shutdown:
+      1. (Milestone 2) Stop simulation background thread cleanly.
+    """
+    # ── Startup ───────────────────────────────────────────────────────────────
+    logger.info("JiraniNet starting up …")
+
+    logger.info("Initialising database …")
+    init_db()
+
+    logger.info("Running seed check …")
+    with SessionLocal() as db:
+        seed_run(db)
+
+    # Milestone 2 will add: simulation_service.start(app)
+
+    logger.info("JiraniNet startup complete.")
+    yield
+
+    # ── Shutdown ──────────────────────────────────────────────────────────────
+    logger.info("JiraniNet shutting down …")
+    # Milestone 2 will add: simulation_service.stop()
+    logger.info("JiraniNet shutdown complete.")
+
+
+# ── Application factory ───────────────────────────────────────────────────────
+def create_app() -> FastAPI:
+    app = FastAPI(
+        title="JiraniNet API",
+        description=(
+            "AI-assisted, offline-first community network intelligence platform.  "
+            "Kiroween 2026 Hackathon."
+        ),
+        version="1.0.0",
+        lifespan=lifespan,
+        # Disable default /docs and /redoc in production; they are fine for demo.
+        docs_url="/api/docs",
+        redoc_url="/api/redoc",
+        openapi_url="/api/openapi.json",
+    )
+
+    # ── Global exception handler ──────────────────────────────────────────────
+    @app.exception_handler(Exception)
+    async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+        """
+        Catch-all handler: log the error but never expose a stack trace to the client.
+        Returns a structured error response (NFR-021, SR-004).
+        """
+        logger.exception("Unhandled exception on %s %s", request.method, request.url.path)
+        return JSONResponse(
+            status_code=500,
+            content={
+                "error": {
+                    "code": "INTERNAL_SERVER_ERROR",
+                    "message": "An unexpected error occurred.  Please try again.",
+                }
+            },
+        )
+
+    # ── Routers ───────────────────────────────────────────────────────────────
+    app.include_router(health.router, prefix="/api")
+    # Milestone 2+: nodes, alerts, simulation routers
+    # Milestone 3+: reports, correlation routers
+    # Milestone 4+: ai router
+
+    return app
+
+
+app = create_app()
