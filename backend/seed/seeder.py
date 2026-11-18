@@ -23,20 +23,28 @@ CLI reset (development only)
   scratch.  DESTRUCTIVE — do not use in production.
 """
 
-from dotenv import load_dotenv
-
-load_dotenv()
-
 import json
 import logging
+import random
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+
+from dotenv import load_dotenv
+load_dotenv()
 
 from sqlalchemy.orm import Session
 
-from backend.config import SEED_VERSION, NODE_BASELINE_PARAMS, ZONE_NODES
+from backend.config import (
+    SEED_VERSION,
+    SEED_INTERVAL_MINUTES,
+    SEED_LOOKBACK_DAYS,
+    SEED_RANDOM_SEED,
+    NODE_BASELINE_PARAMS,
+    ZONE_NODES,
+)
 from backend.models.seed_meta import SeedMeta
 from backend.models.network_node import NetworkNode
+from backend.models.telemetry_record import TelemetryRecord
 logger = logging.getLogger(__name__)
 
 
@@ -61,9 +69,9 @@ def _write_seed_meta(db: Session, record_counts: dict) -> None:
             record_counts=json.dumps(record_counts),
         )
         db.add(row)
-    db.commit()
+    db.flush()
     logger.info(
-        "seed_meta written: version=%s, counts=%s", SEED_VERSION, record_counts
+        "seed_meta prepared: version=%s, counts=%s", SEED_VERSION, record_counts
     )
 
 
@@ -93,28 +101,100 @@ def needs_seeding(db: Session) -> bool:
     return False
 
 
+def _generate_historical_telemetry(
+    node_id: int,
+    node_name: str,
+) -> list[TelemetryRecord]:
+    """
+    Generate deterministic historical telemetry for one node.
+
+    Creates one record every configured interval across the
+    configured historical period.
+    """
+    rng = random.Random(SEED_RANDOM_SEED + node_id)
+    baseline = NODE_BASELINE_PARAMS[node_name]
+
+    interval = timedelta(minutes=SEED_INTERVAL_MINUTES)
+    total_records = (
+        SEED_LOOKBACK_DAYS * 24 * 60 // SEED_INTERVAL_MINUTES
+    )
+
+    now = datetime.now(timezone.utc)
+
+    # Align timestamps to the configured interval.
+    minute = (
+        now.minute // SEED_INTERVAL_MINUTES
+    ) * SEED_INTERVAL_MINUTES
+
+    end_time = now.replace(
+        minute=minute,
+        second=0,
+        microsecond=0,
+    )
+
+    start_time = end_time - timedelta(days=SEED_LOOKBACK_DAYS)
+
+    records = []
+
+    for index in range(total_records):
+        recorded_at = start_time + index * interval
+
+        latency_mean, latency_std = baseline["latency_ms"]
+        loss_mean, loss_std = baseline["packet_loss_pct"]
+        throughput_mean, throughput_std = baseline["throughput_mbps"]
+
+        latency = max(
+            0.1,
+            rng.gauss(latency_mean, latency_std),
+        )
+
+        packet_loss = min(
+            100.0,
+            max(0.0, rng.gauss(loss_mean, loss_std)),
+        )
+
+        throughput = max(
+            0.1,
+            rng.gauss(throughput_mean, throughput_std),
+        )
+
+        records.append(
+            TelemetryRecord(
+                node_id=node_id,
+                recorded_at=recorded_at.isoformat(),
+                latency_ms=round(latency, 3),
+                packet_loss_pct=round(packet_loss, 3),
+                throughput_mbps=round(throughput, 3),
+                is_up=True,
+                scenario="historical_seed",
+            )
+        )
+
+    return records
+
 
 def run(db: Session) -> None:
-    """
-    Seed configured network nodes and record the completed seed version.
+    """Seed network nodes and seven days of historical telemetry."""
 
-    Existing nodes are reused rather than duplicated.
-    """
     if not needs_seeding(db):
+        logger.info("Database already seeded with version %s.", SEED_VERSION)
         return
 
-    logger.info("Starting seed process (version=%s)", SEED_VERSION)
-
     try:
-        # Build a mapping from each node name to its zone.
+        # If this is an upgrade, remove only telemetry created by
+        # the previous historical seeding process.
+        db.query(TelemetryRecord).filter_by(
+            scenario="historical_seed"
+        ).delete(synchronize_session=False)
+
+        # Map each node name to its zone.
         node_zones = {
             node_name: zone
             for zone, node_names in ZONE_NODES.items()
             for node_name in node_names
         }
 
-        node_count = 0
-
+        # Create or update the 13 network nodes.
         for node_name in NODE_BASELINE_PARAMS:
             zone = node_zones.get(node_name)
 
@@ -137,53 +217,90 @@ def run(db: Session) -> None:
                         is_active=True,
                     )
                 )
-                node_count += 1
             else:
-                # Keep existing nodes aligned with the configuration.
                 existing_node.zone = zone
                 existing_node.is_active = True
 
-        # Ensure node inserts succeed before recording seed completion.
+        # Save node changes within the transaction so IDs are available.
         db.flush()
 
+        # Retrieve nodes and generate historical telemetry for each.
+        nodes = {
+            node.name: node
+            for node in db.query(NetworkNode).all()
+        }
+
+        telemetry_records = []
+
+        for node_name in NODE_BASELINE_PARAMS:
+            node = nodes.get(node_name)
+
+            if node is None:
+                raise ValueError(
+                    f"Network node could not be created: {node_name}"
+                )
+
+            telemetry_records.extend(
+                _generate_historical_telemetry(
+                    node_id=node.id,
+                    node_name=node_name,
+                )
+            )
+
+        db.add_all(telemetry_records)
+        db.flush()
+
+        # Record the counts for the seed metadata.
         record_counts = {
             "network_nodes": db.query(NetworkNode).count(),
-            "telemetry_records": 0,
+            "telemetry_records": db.query(TelemetryRecord)
+            .filter_by(scenario="historical_seed")
+            .count(),
         }
 
         _write_seed_meta(db, record_counts)
 
+        # Commit all seed changes together.
+        db.commit()
+
         logger.info(
-            "Seed process complete. New nodes inserted: %s",
-            node_count,
+            "Seeding completed: version=%s, counts=%s",
+            SEED_VERSION,
+            record_counts,
         )
 
     except Exception:
         db.rollback()
-        logger.exception("Seed process failed.")
+        logger.exception("Database seeding failed.")
         raise
-
 
 
 def reset(db: Session) -> None:
     """
-    Delete network node seed data and the seed marker, then reseed.
+    Reset all development seed data and reseed the database.
 
-    FOR DEVELOPMENT USE ONLY. This is destructive.
+    This also removes existing telemetry records, so use it only
+    when you intentionally want a clean development database.
     """
-    logger.warning("Resetting seed data - this is destructive!")
 
     try:
+        # Delete telemetry first because it references network nodes.
+        db.query(TelemetryRecord).delete(synchronize_session=False)
+
+        # Delete network nodes and seed metadata.
         db.query(NetworkNode).delete(synchronize_session=False)
         db.query(SeedMeta).delete(synchronize_session=False)
+
         db.commit()
 
-        logger.info("Seed data cleared.")
+        logger.info("Development seed data reset.")
+
+        # Recreate nodes and historical telemetry.
         run(db)
 
     except Exception:
         db.rollback()
-        logger.exception("Seed reset failed.")
+        logger.exception("Database reset failed.")
         raise
 
 
