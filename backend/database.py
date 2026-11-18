@@ -76,12 +76,8 @@ def get_db() -> Generator[Session, None, None]:
 def init_db() -> None:
     """
     Create all tables that are registered on the Base metadata.
-    Safe to call multiple times — SQLAlchemy uses CREATE TABLE IF NOT EXISTS.
-    Import all models before calling this so their tables are registered.
+    Safe to call multiple times.
     """
-    # Import models here to ensure they are registered on Base.metadata
-    # before create_all is called.  New models must be added here as they
-    # are created in later milestones.
-    from backend.models import seed_meta  # noqa: F401
+    import backend.models  # noqa: F401
 
     Base.metadata.create_all(bind=engine)

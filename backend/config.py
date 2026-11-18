@@ -55,7 +55,7 @@ SIMULATION_INTERVAL_SECONDS: int = int(os.getenv("SIMULATION_INTERVAL_SECONDS", 
 
 # ── Seeding ───────────────────────────────────────────────────────────────────
 # Increment SEED_VERSION when the seed schema changes to force a full reseed.
-SEED_VERSION: str = os.getenv("SEED_VERSION", "1.0")
+SEED_VERSION = os.getenv("SEED_VERSION", "1.1")
 # Seed interval in minutes (5-minute intervals → 26,208 records for 13 nodes over 7 days)
 SEED_INTERVAL_MINUTES: int = int(os.getenv("SEED_INTERVAL_MINUTES", "5"))
 SEED_LOOKBACK_DAYS: int = int(os.getenv("SEED_LOOKBACK_DAYS", "7"))

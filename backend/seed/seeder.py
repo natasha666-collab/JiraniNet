@@ -23,6 +23,10 @@ CLI reset (development only)
   scratch.  DESTRUCTIVE — do not use in production.
 """
 
+from dotenv import load_dotenv
+
+load_dotenv()
+
 import json
 import logging
 import sys
@@ -30,9 +34,9 @@ from datetime import datetime, timezone
 
 from sqlalchemy.orm import Session
 
-from backend.config import SEED_VERSION
+from backend.config import SEED_VERSION, NODE_BASELINE_PARAMS, ZONE_NODES
 from backend.models.seed_meta import SeedMeta
-
+from backend.models.network_node import NetworkNode
 logger = logging.getLogger(__name__)
 
 
@@ -89,45 +93,99 @@ def needs_seeding(db: Session) -> bool:
     return False
 
 
+
 def run(db: Session) -> None:
     """
-    Run the idempotent seed process.
+    Seed configured network nodes and record the completed seed version.
 
-    If the database already contains seed data at the current SEED_VERSION,
-    this function returns immediately without making any changes.
-
-    Milestone 1: seeds no domain records (nodes and telemetry are Milestone 2).
-    Writes the seed_meta marker so the guard works correctly from the first run.
+    Existing nodes are reused rather than duplicated.
     """
     if not needs_seeding(db):
         return
 
-    logger.info("Starting seed process (version=%s) …", SEED_VERSION)
+    logger.info("Starting seed process (version=%s)", SEED_VERSION)
 
-    # ── Milestone 2 will insert NetworkNodes and TelemetryRecords here ────────
-    record_counts: dict = {
-        "network_nodes": 0,       # populated in Milestone 2
-        "telemetry_records": 0,   # populated in Milestone 2
-    }
+    try:
+        # Build a mapping from each node name to its zone.
+        node_zones = {
+            node_name: zone
+            for zone, node_names in ZONE_NODES.items()
+            for node_name in node_names
+        }
 
-    _write_seed_meta(db, record_counts)
-    logger.info("Seed process complete.")
+        node_count = 0
+
+        for node_name in NODE_BASELINE_PARAMS:
+            zone = node_zones.get(node_name)
+
+            if zone is None:
+                raise ValueError(
+                    f"No zone configured for network node: {node_name}"
+                )
+
+            existing_node = (
+                db.query(NetworkNode)
+                .filter_by(name=node_name)
+                .first()
+            )
+
+            if existing_node is None:
+                db.add(
+                    NetworkNode(
+                        name=node_name,
+                        zone=zone,
+                        is_active=True,
+                    )
+                )
+                node_count += 1
+            else:
+                # Keep existing nodes aligned with the configuration.
+                existing_node.zone = zone
+                existing_node.is_active = True
+
+        # Ensure node inserts succeed before recording seed completion.
+        db.flush()
+
+        record_counts = {
+            "network_nodes": db.query(NetworkNode).count(),
+            "telemetry_records": 0,
+        }
+
+        _write_seed_meta(db, record_counts)
+
+        logger.info(
+            "Seed process complete. New nodes inserted: %s",
+            node_count,
+        )
+
+    except Exception:
+        db.rollback()
+        logger.exception("Seed process failed.")
+        raise
+
 
 
 def reset(db: Session) -> None:
     """
-    DELETE all seed data and the seed_meta row, then re-seed.
+    Delete network node seed data and the seed marker, then reseed.
 
-    FOR DEVELOPMENT USE ONLY.  This is destructive.
+    FOR DEVELOPMENT USE ONLY. This is destructive.
     """
-    logger.warning("Resetting seed data — this is destructive!")
+    logger.warning("Resetting seed data - this is destructive!")
 
-    # Milestone 2 will add: db.query(TelemetryRecord).delete()
-    # Milestone 2 will add: db.query(NetworkNode).delete()
-    db.query(SeedMeta).delete()
-    db.commit()
-    logger.info("Seed data cleared.")
-    run(db)
+    try:
+        db.query(NetworkNode).delete(synchronize_session=False)
+        db.query(SeedMeta).delete(synchronize_session=False)
+        db.commit()
+
+        logger.info("Seed data cleared.")
+        run(db)
+
+    except Exception:
+        db.rollback()
+        logger.exception("Seed reset failed.")
+        raise
+
 
 
 # ── CLI entry point ───────────────────────────────────────────────────────────
