@@ -12,6 +12,9 @@ resident_headers — Authorization header dict for the demo resident token.
 """
 
 import os
+os.environ["JIRANINET_ADMIN_TOKEN"] = "test-admin-token"
+os.environ["JIRANINET_RESIDENT_TOKEN"] = "test-resident-token"
+
 import pytest
 
 # Set test tokens before any application module is imported so config.py
