@@ -36,6 +36,7 @@ from fastapi.responses import JSONResponse
 from backend.database import init_db, SessionLocal
 from backend.seed.seeder import run as seed_run
 from backend.routers import health
+from backend.services.simulation import NetworkSimulation
 
 
 logging.basicConfig(
@@ -43,6 +44,7 @@ logging.basicConfig(
     format="%(asctime)s  %(levelname)-8s  %(name)s  %(message)s",
 )
 logger = logging.getLogger(__name__)
+simulation_service = NetworkSimulation()
 
 
 # ── Lifespan ──────────────────────────────────────────────────────────────────
@@ -69,14 +71,13 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     with SessionLocal() as db:
         seed_run(db)
 
-    # Milestone 2 will add: simulation_service.start(app)
-
+    simulation_service.start()
     logger.info("JiraniNet startup complete.")
     yield
 
     # ── Shutdown ──────────────────────────────────────────────────────────────
     logger.info("JiraniNet shutting down …")
-    # Milestone 2 will add: simulation_service.stop()
+    simulation_service.stop()
     logger.info("JiraniNet shutdown complete.")
 
 
