@@ -186,3 +186,36 @@ def test_simulation_does_not_modify_historical_records(simulation_db):
 
     assert len(historical_records) == 1
     assert historical_records[0].latency_ms == 30.0
+
+
+def test_simulation_evaluates_every_generated_record(
+    simulation_db,
+    monkeypatch,
+):
+    """Every generated live record should be passed to anomaly detection."""
+
+    evaluated_scenarios = []
+
+    def mock_evaluate_telemetry_record(db, record):
+        evaluated_scenarios.append(record.scenario)
+        return {"metrics": {}}
+
+    monkeypatch.setattr(
+        "backend.services.simulation.evaluate_telemetry_record",
+        mock_evaluate_telemetry_record,
+    )
+
+    db, TestSession = simulation_db
+
+    simulation = NetworkSimulation(
+        session_factory=TestSession,
+    )
+
+    count = simulation.run_once()
+
+    assert count == 13
+    assert len(evaluated_scenarios) == 13
+    assert all(
+        scenario == "live_normal"
+        for scenario in evaluated_scenarios
+    )

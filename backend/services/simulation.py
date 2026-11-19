@@ -14,6 +14,8 @@ from backend.config import (
     SIMULATION_INTERVAL_SECONDS,
 )
 from backend.database import SessionLocal
+from backend.services.anomaly_detection import evaluate_telemetry_record
+from backend.services.alert_manager import process_alert
 from backend.models.network_node import NetworkNode
 from backend.models.telemetry_record import TelemetryRecord
 
@@ -143,7 +145,31 @@ class NetworkSimulation:
 
                 records.append(record)
 
+            
             db.add_all(records)
+
+            # Evaluate each newly generated live telemetry record.
+                        # Evaluate telemetry and manage persistent alerts.
+            for record in records:
+                evaluation = evaluate_telemetry_record(db, record)
+
+                for metric_name, metric_result in evaluation["metrics"].items():
+                    alert = process_alert(
+                        db=db,
+                        node_id=record.node_id,
+                        metric=metric_name,
+                        metric_result=metric_result,
+                    )
+
+                    if alert and alert.status == "active":
+                        logger.warning(
+                            "Network anomaly detected: node=%s metric=%s current_value=%s threshold=%s",
+                            record.node_id,
+                            metric_name,
+                            metric_result["current_value"],
+                            metric_result["threshold"],
+                        )
+
             db.commit()
 
             logger.info(
