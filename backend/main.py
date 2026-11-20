@@ -24,6 +24,7 @@ during Uvicorn's development-mode reload.
 import logging
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator
+from pathlib import Path
 
 from dotenv import load_dotenv
 
@@ -31,7 +32,8 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from backend.database import init_db, SessionLocal
 from backend.seed.seeder import run as seed_run
@@ -44,6 +46,7 @@ logging.basicConfig(
     format="%(asctime)s  %(levelname)-8s  %(name)s  %(message)s",
 )
 logger = logging.getLogger(__name__)
+FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 simulation_service = NetworkSimulation()
 
 
@@ -96,6 +99,27 @@ def create_app() -> FastAPI:
         redoc_url="/api/redoc",
         openapi_url="/api/openapi.json",
     )
+
+        # ── Frontend static files ──────────────────────────────────────────────
+    app.mount(
+        "/css",
+        StaticFiles(directory=str(FRONTEND_DIR / "css")),
+        name="frontend-css",
+    )
+    app.mount(
+        "/js",
+        StaticFiles(directory=str(FRONTEND_DIR / "js")),
+        name="frontend-js",
+    )
+    app.mount(
+        "/assets",
+        StaticFiles(directory=str(FRONTEND_DIR / "assets")),
+        name="frontend-assets",
+    )
+
+    @app.get("/", include_in_schema=False)
+    async def home_page():
+        return FileResponse(FRONTEND_DIR / "index.html")
 
     # ── Global exception handler ──────────────────────────────────────────────
     @app.exception_handler(Exception)
