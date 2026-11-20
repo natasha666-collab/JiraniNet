@@ -11,6 +11,7 @@ admin_headers   — Authorization header dict for the demo admin token.
 resident_headers — Authorization header dict for the demo resident token.
 """
 
+from sqlalchemy.pool import StaticPool
 import os
 os.environ["JIRANINET_ADMIN_TOKEN"] = "test-admin-token"
 os.environ["JIRANINET_RESIDENT_TOKEN"] = "test-resident-token"
@@ -37,8 +38,9 @@ from backend.main import create_app
 def db_engine():
     """Create a fresh in-memory SQLite engine for each test function."""
     engine = create_engine(
-        "sqlite:///:memory:",
-        connect_args={"check_same_thread": False},
+    "sqlite:///:memory:",
+    connect_args={"check_same_thread": False},
+    poolclass=StaticPool,
     )
     # Enable foreign keys for the test engine too
     from sqlalchemy import event, text

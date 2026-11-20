@@ -35,7 +35,7 @@ from fastapi.responses import JSONResponse
 
 from backend.database import init_db, SessionLocal
 from backend.seed.seeder import run as seed_run
-from backend.routers import health
+from backend.routers import health, alerts
 from backend.services.simulation import NetworkSimulation
 
 
@@ -117,6 +117,7 @@ def create_app() -> FastAPI:
 
     # ── Routers ───────────────────────────────────────────────────────────────
     app.include_router(health.router, prefix="/api")
+    app.include_router(alerts.router, prefix="/api")
     # Milestone 2+: nodes, alerts, simulation routers
     # Milestone 3+: reports, correlation routers
     # Milestone 4+: ai router
