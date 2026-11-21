@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="JiraniNet administrator network monitoring dashboard.">
+    <title>Network Overview | JiraniNet</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="dashboard-page">
+
+    <aside class="sidebar" id="sidebar">
+        <a href="/" class="brand sidebar-brand">
+            <span class="brand-mark">J</span>
+            <span>JiraniNet</span>
+        </a>
+
+        <p class="sidebar-label">MAIN MENU</p>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="sidebar-link active">
+                <span>▦</span> Overview
+            </a>
+            <a href="performance.html" class="sidebar-link">
+                <span>⌁</span> Performance
+            </a>
+            <a href="nodes.html" class="sidebar-link">
+                <span>◉</span> Network Nodes
+            </a>
+            <a href="alerts.html" class="sidebar-link">
+                <span>⚑</span> Alerts
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>JiraniNet NetworkWatch</p>
+            <span>Administrator Console</span>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+            <button
+                class="menu-toggle"
+                id="menuToggle"
+                type="button"
+                aria-label="Toggle navigation"
+            >☰</button>
+
+            <div>
+                <p class="header-label">NETWORKWATCH ADMINISTRATION</p>
+                <h2>Network Overview</h2>
+            </div>
+
+            <div class="admin-profile">
+                <span class="admin-avatar">A</span>
+                <div>
+                    <strong>Administrator</strong>
+                    <span>Demo account</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="dashboard-content">
+
+            <div class="welcome-section">
+                <div>
+                    <p class="eyebrow">NETWORK SUMMARY</p>
+                    <h1>Welcome to your dashboard</h1>
+                    <p>Monitor your community network and stay informed about its status.</p>
+                </div>
+
+                <button class="btn btn-primary" id="refreshDashboard" type="button">
+                    ↻ Refresh Data
+                </button>
+            </div>
+
+            <div id="dashboardError" class="dashboard-error" role="alert" hidden></div>
+            <p class="performance-updated" id="dashboardRefreshStatus">
+                Waiting for dashboard data...
+            </p>
+            <section class="stats-grid" aria-label="Network statistics">
+
+                <article class="stat-card">
+                    <div class="stat-icon blue">⌘</div>
+                    <p>Total Network Nodes</p>
+                    <h2 id="totalNodes">—</h2>
+                    <span>Registered network nodes</span>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon green">✓</div>
+                    <p>Active Nodes</p>
+                    <h2 id="activeNodes">—</h2>
+                    <span>Enabled in the system</span>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon orange">!</div>
+                    <p>Inactive Nodes</p>
+                    <h2 id="inactiveNodes">—</h2>
+                    <span>Disabled in the system</span>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon red">⚑</div>
+                    <p>Active Alerts</p>
+                    <h2 id="activeAlerts">—</h2>
+                    <span>Alerts requiring attention</span>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon green">✓</div>
+                    <p>Resolved Alerts</p>
+                    <h2 id="resolvedAlerts">—</h2>
+                    <span>Previously resolved alerts</span>
+                </article>
+
+            </section>
+
+            <section class="dashboard-panels">
+
+                <article class="dashboard-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Network Status</h3>
+                            <p>Current registered network overview</p>
+                        </div>
+                        <span class="status-indicator">Monitoring</span>
+                    </div>
+
+                    <div class="network-summary">
+                        <div class="network-summary-item">
+                            <span>Total registered nodes</span>
+                            <strong id="summaryTotalNodes">—</strong>
+                        </div>
+
+                        <div class="network-summary-item">
+                            <span>Enabled nodes</span>
+                            <strong id="summaryActiveNodes">—</strong>
+                        </div>
+
+                        <div class="network-summary-item">
+                            <span>Disabled nodes</span>
+                            <strong id="summaryInactiveNodes">—</strong>
+                        </div>
+                    </div>
+
+                    <a href="nodes.html" class="panel-link">View network nodes →</a>
+                </article>
+
+                <article class="dashboard-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Alert Summary</h3>
+                            <p>Keep track of network alerts</p>
+                        </div>
+                        <span class="alert-symbol">!</span>
+                    </div>
+
+                    <div class="alert-summary">
+                        <div>
+                            <strong id="summaryActiveAlerts">—</strong>
+                            <span>Active alerts</span>
+                        </div>
+
+                        <div>
+                            <strong id="summaryResolvedAlerts">—</strong>
+                            <span>Resolved alerts</span>
+                        </div>
+                    </div>
+
+                    <a href="alerts.html" class="panel-link">View all alerts →</a>
+                </article>
+
+            </section>
+
+            <footer class="dashboard-footer">
+                <p>JiraniNet NetworkWatch &copy; 2026</p>
+                <p>Community Network Intelligence Platform</p>
+            </footer>
+
+        </section>
+    </main>
+
+    <script src="js/dashboard.js"></script>
+
+</body>
+</html>

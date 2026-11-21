@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Performance | JiraniNet</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="dashboard-page">
+
+    <aside class="sidebar" id="sidebar">
+        <a href="dashboard.html" class="sidebar-brand">JiraniNet</a>
+
+        <p class="sidebar-label">NETWORKWATCH</p>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="sidebar-link">Overview</a>
+            <a href="performance.html" class="sidebar-link active">Performance</a>
+            <a href="nodes.html" class="sidebar-link">Network Nodes</a>
+            <a href="alerts.html" class="sidebar-link">Alerts</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="/" class="sidebar-link">Back to Website</a>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+            <div>
+                <p class="sidebar-label">NETWORKWATCH ADMINISTRATION</p>
+                <h1>Network Performance</h1>
+            </div>
+
+            <div class="admin-profile">
+                Administrator Demo Account
+            </div>
+        </header>
+
+        <section class="dashboard-content">
+
+            <div class="welcome-section">
+                <div>
+                    <h2>Performance Analytics</h2>
+                    <p>Monitor network quality and performance measurements.</p>
+                </div>
+
+                <button class="auth-submit" id="refreshPerformance">
+                    Refresh Data
+                </button>
+            </div>
+
+            <div class="dashboard-error" id="performanceError" hidden></div>
+
+            <div class="stats-grid">
+
+                <article class="stat-card">
+                    <div class="stat-icon">◷</div>
+                    <p>Average Latency</p>
+                    <h2 id="averageLatency">--</h2>
+                    <span>Milliseconds (ms)</span>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon">↗</div>
+                    <p>Average Throughput</p>
+                    <h2 id="averageThroughput">--</h2>
+                    <span>Megabits per second</span>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon">%</div>
+                    <p>Packet Loss</p>
+                    <h2 id="averagePacketLoss">--</h2>
+                    <span>Percentage (%)</span>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon">▤</div>
+                    <p>Total Measurements</p>
+                    <h2 id="totalMeasurements">--</h2>
+                    <span>Recorded measurements</span>
+                </article>
+
+            </div>
+
+            <section class="dashboard-panel">
+                <div class="panel-heading">
+                    <h2>Latest Measurement Summary</h2>
+                </div>
+
+                <div class="network-summary">
+                    <p>
+                        <strong>Online Measurements:</strong>
+                        <span id="onlineMeasurements">--</span>
+                    </p>
+
+                    <p>
+                        <strong>Offline Measurements:</strong>
+                        <span id="offlineMeasurements">--</span>
+                    </p>
+
+                    <p>
+                        <strong>Last Recorded:</strong>
+                        <span id="recordedAt">--</span>
+                    </p>
+                </div>
+            </section>
+            <p class="performance-updated" id="performanceRefreshStatus">
+                Waiting for performance data...
+            </p>
+        </section>
+
+        <footer class="dashboard-footer">
+            JiraniNet Network Monitoring System
+        </footer>
+
+    </main>
+
+    <script src="js/performance.js"></script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Nodes | JiraniNet</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="dashboard-page">
+
+    <aside class="sidebar" id="sidebar">
+        <a href="dashboard.html" class="sidebar-brand">JiraniNet</a>
+
+        <p class="sidebar-label">NETWORKWATCH</p>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="sidebar-link">Overview</a>
+            <a href="performance.html" class="sidebar-link">Performance</a>
+            <a href="nodes.html" class="sidebar-link active">Network Nodes</a>
+            <a href="alerts.html" class="sidebar-link">Alerts</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="/" class="sidebar-link">Back to Website</a>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+            <div>
+                <p class="sidebar-label">NETWORKWATCH ADMINISTRATION</p>
+                <h1>Network Nodes</h1>
+            </div>
+
+            <div class="admin-profile">
+                <span class="admin-avatar">A</span>
+                <div>
+                    <strong>Administrator</strong>
+                    <span>Demo account</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="dashboard-content">
+
+            <div class="welcome-section">
+                <div>
+                    <h2>Node Management</h2>
+                    <p>Monitor network devices, connectivity and individual node performance.</p>
+                </div>
+
+                <button class="auth-submit" id="refreshNodes">
+                    Refresh Data
+                </button>
+            </div>
+
+            <div class="dashboard-error" id="nodesError" hidden></div>
+
+            <div class="stats-grid">
+
+                <article class="stat-card">
+                    <div class="stat-icon">▤</div>
+                    <p>Total Nodes</p>
+                    <h2 id="totalNodesCount">--</h2>
+                    <span>Registered network nodes</span>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon success">✓</div>
+                    <p>Online Nodes</p>
+                    <h2 id="onlineNodesCount">--</h2>
+                    <span>Currently reporting connectivity</span>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon warning">!</div>
+                    <p>Offline Nodes</p>
+                    <h2 id="offlineNodesCount">--</h2>
+                    <span>Currently not reporting connectivity</span>
+                </article>
+
+            </div>
+
+            <section class="dashboard-panel nodes-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h2>All Network Nodes</h2>
+                        <p>Detailed status and telemetry information</p>
+                    </div>
+                </div>
+
+                <div class="nodes-table-wrapper">
+                    <table class="nodes-table">
+                        <thead>
+                            <tr>
+                                <th>Node</th>
+                                <th>Zone</th>
+                                <th>System Status</th>
+                                <th>Connectivity</th>
+                                <th>Latency</th>
+                                <th>Throughput</th>
+                                <th>Packet Loss</th>
+                                <th>Last Recorded</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="nodesTableBody">
+                            <tr>
+                                <td colspan="8">Loading network nodes...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="performance-updated" id="nodesUpdated">
+                    Waiting for network data...
+                </p>
+
+            </section>
+
+        </section>
+
+        <footer class="dashboard-footer">
+            JiraniNet Network Monitoring System
+        </footer>
+
+    </main>
+
+    <script src="js/nodes.js"></script>
+</body>
+</html>
