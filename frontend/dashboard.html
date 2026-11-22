@@ -72,15 +72,21 @@
                     <p>Monitor your community network and stay informed about its status.</p>
                 </div>
 
-                <button class="btn btn-primary" id="refreshDashboard" type="button">
-                    ↻ Refresh Data
-                </button>
+                
+                <div class="refresh-action-group">
+                    <button class="btn btn-primary" id="refreshDashboard" type="button">
+                        ↻ Refresh Data
+                    </button>
+
+                    <p class="performance-updated" id="dashboardRefreshStatus" aria-live="polite">
+                        Waiting for dashboard data...
+                    </p>
+                </div>
+
             </div>
 
             <div id="dashboardError" class="dashboard-error" role="alert" hidden></div>
-            <p class="performance-updated" id="dashboardRefreshStatus">
-                Waiting for dashboard data...
-            </p>
+            
             <section class="stats-grid" aria-label="Network statistics">
 
                 <article class="stat-card">

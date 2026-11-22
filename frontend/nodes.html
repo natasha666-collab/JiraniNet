@@ -3,35 +3,65 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="JiraniNet network nodes monitoring and management.">
     <title>Network Nodes | JiraniNet</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body class="dashboard-page">
 
+    <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
-        <a href="dashboard.html" class="sidebar-brand">JiraniNet</a>
 
-        <p class="sidebar-label">NETWORKWATCH</p>
+        <a href="/" class="brand sidebar-brand">
+            <span class="brand-mark">J</span>
+            <span>JiraniNet</span>
+        </a>
+
+        <p class="sidebar-label">MAIN MENU</p>
 
         <nav class="sidebar-nav">
-            <a href="dashboard.html" class="sidebar-link">Overview</a>
-            <a href="performance.html" class="sidebar-link">Performance</a>
-            <a href="nodes.html" class="sidebar-link active">Network Nodes</a>
-            <a href="alerts.html" class="sidebar-link">Alerts</a>
+            <a href="dashboard.html" class="sidebar-link">
+                <span>▦</span> Overview
+            </a>
+
+            <a href="performance.html" class="sidebar-link">
+                <span>⌁</span> Performance
+            </a>
+
+            <a href="nodes.html" class="sidebar-link active">
+                <span>◉</span> Network Nodes
+            </a>
+
+            <a href="alerts.html" class="sidebar-link">
+                <span>⚑</span> Alerts
+            </a>
         </nav>
 
         <div class="sidebar-bottom">
-            <a href="/" class="sidebar-link">Back to Website</a>
+            <p>JiraniNet NetworkWatch</p>
+            <span>Administrator Console</span>
         </div>
+
     </aside>
 
+
+    <!-- MAIN CONTENT -->
     <main class="dashboard-main">
 
+        <!-- HEADER -->
         <header class="dashboard-header">
+
+            <button
+                class="menu-toggle"
+                id="menuToggle"
+                type="button"
+                aria-label="Toggle navigation"
+            >☰</button>
+
             <div>
-                <p class="sidebar-label">NETWORKWATCH ADMINISTRATION</p>
-                <h1>Network Nodes</h1>
+                <p class="header-label">NETWORKWATCH ADMINISTRATION</p>
+                <h2>Network Nodes</h2>
             </div>
 
             <div class="admin-profile">
@@ -41,59 +71,100 @@
                     <span>Demo account</span>
                 </div>
             </div>
+
         </header>
 
+
+        <!-- PAGE CONTENT -->
         <section class="dashboard-content">
 
+            <!-- WELCOME SECTION -->
             <div class="welcome-section">
+
                 <div>
-                    <h2>Node Management</h2>
-                    <p>Monitor network devices, connectivity and individual node performance.</p>
+                    <p class="eyebrow">NETWORK INFRASTRUCTURE</p>
+                    <h1>Node Management</h1>
+                    <p>
+                        Monitor network devices, connectivity
+                        and individual node performance.
+                    </p>
                 </div>
 
-                <button class="auth-submit" id="refreshNodes">
-                    Refresh Data
-                </button>
+                
+                <div class="refresh-action-group">
+                    <button
+                        class="btn btn-primary"
+                        id="refreshNodes"
+                        type="button"
+                    >
+                        ↻ Refresh Data
+                    </button>
+
+                    <p class="performance-updated" id="nodesUpdated" aria-live="polite">
+                        Waiting for network data...
+                    </p>
+                </div>
+
+
             </div>
 
-            <div class="dashboard-error" id="nodesError" hidden></div>
 
-            <div class="stats-grid">
+            <!-- ERROR MESSAGE -->
+            <div
+                class="dashboard-error"
+                id="nodesError"
+                role="alert"
+                hidden
+            ></div>
+
+
+            <!-- NODE STATISTICS -->
+            <section class="stats-grid" aria-label="Network node statistics">
 
                 <article class="stat-card">
-                    <div class="stat-icon">▤</div>
+                    <div class="stat-icon blue">▤</div>
                     <p>Total Nodes</p>
                     <h2 id="totalNodesCount">--</h2>
                     <span>Registered network nodes</span>
                 </article>
 
                 <article class="stat-card">
-                    <div class="stat-icon success">✓</div>
+                    <div class="stat-icon green">✓</div>
                     <p>Online Nodes</p>
                     <h2 id="onlineNodesCount">--</h2>
                     <span>Currently reporting connectivity</span>
                 </article>
 
                 <article class="stat-card">
-                    <div class="stat-icon warning">!</div>
+                    <div class="stat-icon orange">!</div>
                     <p>Offline Nodes</p>
                     <h2 id="offlineNodesCount">--</h2>
                     <span>Currently not reporting connectivity</span>
                 </article>
 
-            </div>
+            </section>
 
+
+            <!-- NETWORK NODES TABLE -->
             <section class="dashboard-panel nodes-panel">
 
                 <div class="panel-heading">
                     <div>
-                        <h2>All Network Nodes</h2>
-                        <p>Detailed status and telemetry information</p>
+                        <h3>All Network Nodes</h3>
+                        <p>
+                            Detailed status and telemetry information
+                            for registered network devices.
+                        </p>
                     </div>
+
+                    <span class="status-indicator">Monitoring</span>
                 </div>
 
+
                 <div class="nodes-table-wrapper">
+
                     <table class="nodes-table">
+
                         <thead>
                             <tr>
                                 <th>Node</th>
@@ -109,26 +180,34 @@
 
                         <tbody id="nodesTableBody">
                             <tr>
-                                <td colspan="8">Loading network nodes...</td>
+                                <td colspan="8">
+                                    Loading network nodes...
+                                </td>
                             </tr>
                         </tbody>
+
                     </table>
+
                 </div>
 
-                <p class="performance-updated" id="nodesUpdated">
-                    Waiting for network data...
-                </p>
 
+                
             </section>
+
+
+            <!-- FOOTER -->
+            <footer class="dashboard-footer">
+                <p>JiraniNet NetworkWatch &copy; 2026</p>
+                <p>Community Network Intelligence Platform</p>
+            </footer>
 
         </section>
 
-        <footer class="dashboard-footer">
-            JiraniNet Network Monitoring System
-        </footer>
-
     </main>
 
+
+    <!-- SCRIPTS -->
     <script src="js/nodes.js"></script>
+
 </body>
 </html>

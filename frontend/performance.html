@@ -3,122 +3,208 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="JiraniNet network performance monitoring and analytics.">
     <title>Network Performance | JiraniNet</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body class="dashboard-page">
 
+    <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
-        <a href="dashboard.html" class="sidebar-brand">JiraniNet</a>
 
-        <p class="sidebar-label">NETWORKWATCH</p>
+        <a href="/" class="brand sidebar-brand">
+            <span class="brand-mark">J</span>
+            <span>JiraniNet</span>
+        </a>
+
+        <p class="sidebar-label">MAIN MENU</p>
 
         <nav class="sidebar-nav">
-            <a href="dashboard.html" class="sidebar-link">Overview</a>
-            <a href="performance.html" class="sidebar-link active">Performance</a>
-            <a href="nodes.html" class="sidebar-link">Network Nodes</a>
-            <a href="alerts.html" class="sidebar-link">Alerts</a>
+            <a href="dashboard.html" class="sidebar-link">
+                <span>▦</span> Overview
+            </a>
+
+            <a href="performance.html" class="sidebar-link active">
+                <span>⌁</span> Performance
+            </a>
+
+            <a href="nodes.html" class="sidebar-link">
+                <span>◉</span> Network Nodes
+            </a>
+
+            <a href="alerts.html" class="sidebar-link">
+                <span>⚑</span> Alerts
+            </a>
         </nav>
 
         <div class="sidebar-bottom">
-            <a href="/" class="sidebar-link">Back to Website</a>
+            <p>JiraniNet NetworkWatch</p>
+            <span>Administrator Console</span>
         </div>
+
     </aside>
 
+
+    <!-- MAIN CONTENT -->
     <main class="dashboard-main">
 
+        <!-- HEADER -->
         <header class="dashboard-header">
+
+            <button
+                class="menu-toggle"
+                id="menuToggle"
+                type="button"
+                aria-label="Toggle navigation"
+            >☰</button>
+
             <div>
-                <p class="sidebar-label">NETWORKWATCH ADMINISTRATION</p>
-                <h1>Network Performance</h1>
+                <p class="header-label">NETWORKWATCH ADMINISTRATION</p>
+                <h2>Network Performance</h2>
             </div>
 
             <div class="admin-profile">
-                Administrator Demo Account
+                <span class="admin-avatar">A</span>
+                <div>
+                    <strong>Administrator</strong>
+                    <span>Demo account</span>
+                </div>
             </div>
+
         </header>
 
+
+        <!-- PAGE CONTENT -->
         <section class="dashboard-content">
 
+            <!-- WELCOME SECTION -->
             <div class="welcome-section">
+
                 <div>
-                    <h2>Performance Analytics</h2>
-                    <p>Monitor network quality and performance measurements.</p>
+                    <p class="eyebrow">NETWORK ANALYTICS</p>
+                    <h1>Performance Analytics</h1>
+                    <p>
+                        Monitor network quality and review
+                        performance measurements.
+                    </p>
                 </div>
 
-                <button class="auth-submit" id="refreshPerformance">
-                    Refresh Data
-                </button>
+                
+                <div class="refresh-action-group">
+                    <button
+                        class="btn btn-primary"
+                        id="refreshPerformance"
+                        type="button"
+                    >
+                        ↻ Refresh Data
+                    </button>
+
+                    <p class="performance-updated" id="performanceRefreshStatus" aria-live="polite">
+                        Waiting for performance data...
+                    </p>
+                </div>
+
+
             </div>
 
-            <div class="dashboard-error" id="performanceError" hidden></div>
 
-            <div class="stats-grid">
+            <!-- ERROR MESSAGE -->
+            <div
+                class="dashboard-error"
+                id="performanceError"
+                role="alert"
+                hidden
+            ></div>
+
+
+            <!-- PERFORMANCE STATISTICS -->
+            <section class="stats-grid" aria-label="Network performance statistics">
 
                 <article class="stat-card">
-                    <div class="stat-icon">◷</div>
+                    <div class="stat-icon blue">◷</div>
                     <p>Average Latency</p>
                     <h2 id="averageLatency">--</h2>
                     <span>Milliseconds (ms)</span>
                 </article>
 
                 <article class="stat-card">
-                    <div class="stat-icon">↗</div>
+                    <div class="stat-icon green">↗</div>
                     <p>Average Throughput</p>
                     <h2 id="averageThroughput">--</h2>
                     <span>Megabits per second</span>
                 </article>
 
                 <article class="stat-card">
-                    <div class="stat-icon">%</div>
+                    <div class="stat-icon orange">%</div>
                     <p>Packet Loss</p>
                     <h2 id="averagePacketLoss">--</h2>
                     <span>Percentage (%)</span>
                 </article>
 
                 <article class="stat-card">
-                    <div class="stat-icon">▤</div>
+                    <div class="stat-icon blue">▤</div>
                     <p>Total Measurements</p>
                     <h2 id="totalMeasurements">--</h2>
                     <span>Recorded measurements</span>
                 </article>
 
-            </div>
-
-            <section class="dashboard-panel">
-                <div class="panel-heading">
-                    <h2>Latest Measurement Summary</h2>
-                </div>
-
-                <div class="network-summary">
-                    <p>
-                        <strong>Online Measurements:</strong>
-                        <span id="onlineMeasurements">--</span>
-                    </p>
-
-                    <p>
-                        <strong>Offline Measurements:</strong>
-                        <span id="offlineMeasurements">--</span>
-                    </p>
-
-                    <p>
-                        <strong>Last Recorded:</strong>
-                        <span id="recordedAt">--</span>
-                    </p>
-                </div>
             </section>
-            <p class="performance-updated" id="performanceRefreshStatus">
-                Waiting for performance data...
-            </p>
-        </section>
 
-        <footer class="dashboard-footer">
-            JiraniNet Network Monitoring System
-        </footer>
+
+            <!-- LATEST MEASUREMENT SUMMARY -->
+            <section class="dashboard-panels">
+
+                <article class="dashboard-panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Latest Measurement Summary</h3>
+                            <p>Overview of recorded network measurements</p>
+                        </div>
+
+                        <span class="status-indicator">Monitoring</span>
+                    </div>
+
+                    <div class="network-summary">
+
+                        <div class="network-summary-item">
+                            <span>Online Measurements</span>
+                            <strong id="onlineMeasurements">--</strong>
+                        </div>
+
+                        <div class="network-summary-item">
+                            <span>Offline Measurements</span>
+                            <strong id="offlineMeasurements">--</strong>
+                        </div>
+
+                        <div class="network-summary-item">
+                            <span>Last Recorded</span>
+                            <strong id="recordedAt">--</strong>
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </section>
+
+
+        
+
+            <!-- FOOTER -->
+            <footer class="dashboard-footer">
+                <p>JiraniNet NetworkWatch &copy; 2026</p>
+                <p>Community Network Intelligence Platform</p>
+            </footer>
+
+        </section>
 
     </main>
 
+
+    <!-- SCRIPTS -->
     <script src="js/performance.js"></script>
+
 </body>
 </html>

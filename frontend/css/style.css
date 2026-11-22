@@ -1720,3 +1720,32 @@ input:focus-visible {
         padding: 12px 10px;
     }
 }
+
+/* =====================================
+   REFRESH BUTTON STATUS
+===================================== */
+
+.refresh-action-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.refresh-action-group .performance-updated {
+    margin: 0;
+    text-align: right;
+    font-size: 0.78rem;
+}
+
+@media (max-width: 700px) {
+    .refresh-action-group {
+        align-items: flex-start;
+        width: 100%;
+    }
+
+    .refresh-action-group .performance-updated {
+        text-align: left;
+    }
+}

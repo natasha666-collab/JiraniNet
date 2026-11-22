@@ -91,13 +91,21 @@
                     </p>
                 </div>
 
-                <button
-                    class="btn btn-primary"
-                    id="refreshAlerts"
-                    type="button"
-                >
-                    ↻ Refresh Data
-                </button>
+                
+                <div class="refresh-action-group">
+                    <button
+                        class="btn btn-primary"
+                        id="refreshAlerts"
+                        type="button"
+                    >
+                        ↻ Refresh Data
+                    </button>
+
+                    <p class="performance-updated" id="alertsUpdated" aria-live="polite">
+                        Waiting for alert data...
+                    </p>
+                </div>
+
 
             </div>
 
@@ -194,14 +202,7 @@
                 </div>
 
 
-                <!-- REFRESH STATUS -->
-                <p
-                    class="performance-updated"
-                    id="alertsUpdated"
-                    aria-live="polite"
-                >
-                    Waiting for alert data...
-                </p>
+                
 
             </section>
 
