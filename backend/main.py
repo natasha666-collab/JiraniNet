@@ -37,7 +37,10 @@ from fastapi.staticfiles import StaticFiles
 
 from backend.database import init_db, SessionLocal
 from backend.seed.seeder import run as seed_run
+from backend.seed.resident_seeder import seed_residents
+from backend.seed.report_seeder import seed_demo_reports
 from backend.routers import health, alerts, dashboard
+from backend.routers import reports
 from backend.services.simulation import NetworkSimulation
 
 
@@ -73,6 +76,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     logger.info("Running seed check …")
     with SessionLocal() as db:
         seed_run(db)
+        seed_residents(db)
+        seed_demo_reports(db)
+        db.commit()
 
     simulation_service.start()
     logger.info("JiraniNet startup complete.")
@@ -161,10 +167,11 @@ def create_app() -> FastAPI:
 
     # ── Routers ───────────────────────────────────────────────────────────────
     app.include_router(health.router, prefix="/api")
+    # Milestone 2+: nodes, alerts, simulation routers
     app.include_router(alerts.router, prefix="/api")
     app.include_router(dashboard.router, prefix="/api")
-    # Milestone 2+: nodes, alerts, simulation routers
     # Milestone 3+: reports, correlation routers
+    app.include_router(reports.router, prefix="/api")
     # Milestone 4+: ai router
 
     return app

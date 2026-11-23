@@ -42,6 +42,9 @@ from backend.config import (
     NODE_BASELINE_PARAMS,
     ZONE_NODES,
 )
+from backend.models.correlation_record import CorrelationRecord
+from backend.models.resident_report import ResidentReport
+from backend.models.resident import Resident
 from backend.models.seed_meta import SeedMeta
 from backend.models.network_node import NetworkNode
 from backend.models.telemetry_record import TelemetryRecord
@@ -284,6 +287,10 @@ def reset(db: Session) -> None:
     """
 
     try:
+        # Delete report-related records in foreign-key order.
+        db.query(CorrelationRecord).delete(synchronize_session=False)
+        db.query(ResidentReport).delete(synchronize_session=False)
+        db.query(Resident).delete(synchronize_session=False)
         # Delete telemetry first because it references network nodes.
         db.query(TelemetryRecord).delete(synchronize_session=False)
 
