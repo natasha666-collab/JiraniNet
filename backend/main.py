@@ -125,28 +125,41 @@ def create_app() -> FastAPI:
 
     @app.get("/", include_in_schema=False)
     async def home_page():
-        return FileResponse(FRONTEND_DIR / "index.html")
-    
+        return FileResponse(FRONTEND_DIR / "index.html") 
     @app.get("/login.html", include_in_schema=False)
     async def login_page():
         return FileResponse(FRONTEND_DIR / "login.html") 
-
+    @app.get("/resident-login.html", include_in_schema=False)
+    async def resident_login_page():
+        return FileResponse(FRONTEND_DIR / "resident-login.html")
+    @app.get("/resident-dashboard.html", include_in_schema=False)
+    async def resident_dashboard_page():
+        return FileResponse(FRONTEND_DIR / "resident-dashboard.html") 
+    @app.get("/connectivity.html", include_in_schema=False)
+    async def connectivity_page():
+        return FileResponse(FRONTEND_DIR / "connectivity.html")
+    @app.get("/offline-reports.html", include_in_schema=False)
+    async def offline_reports_page():
+        return FileResponse(FRONTEND_DIR / "offline-reports.html")               
     @app.get("/dashboard.html", include_in_schema=False)
     async def dashboard_page():
-        return FileResponse(FRONTEND_DIR / "dashboard.html")
-    
+        return FileResponse(FRONTEND_DIR / "dashboard.html")   
     @app.get("/performance.html", include_in_schema=False)
     async def performance_page():
-        return FileResponse(FRONTEND_DIR / "performance.html")
-    
+        return FileResponse(FRONTEND_DIR / "performance.html")    
     @app.get("/nodes.html", include_in_schema=False)
     async def nodes_page():
         return FileResponse(FRONTEND_DIR / "nodes.html")
-
     @app.get("/alerts.html", include_in_schema=False)
     async def alerts_page():
-        return FileResponse(FRONTEND_DIR / "alerts.html")
-        
+        return FileResponse(FRONTEND_DIR / "alerts.html")   
+    @app.get("/admin-reports.html", include_in_schema=False)
+    async def admin_reports_page():
+        return FileResponse(FRONTEND_DIR / "admin-reports.html")       
+    @app.get("/reports.html", include_in_schema=False)
+    async def reports_page():
+        return FileResponse(FRONTEND_DIR / "reports.html")  
+          
     # ── Global exception handler ──────────────────────────────────────────────
     @app.exception_handler(Exception)
     async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:

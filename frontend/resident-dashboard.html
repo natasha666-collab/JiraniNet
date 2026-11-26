@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="JiraniNet resident connectivity dashboard.">
+    <title>Resident Dashboard | JiraniNet</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="dashboard-page">
+
+    <aside class="sidebar" id="sidebar">
+        <a href="/" class="brand sidebar-brand">
+            <span class="brand-mark">J</span>
+            <span>JiraniNet</span>
+        </a>
+
+        <p class="sidebar-label">RESIDENT MENU</p>
+
+        
+        <nav class="sidebar-nav">
+            <a href="resident-dashboard.html" class="sidebar-link active">
+                <span>⌂</span> Overview
+            </a>
+
+            <a href="connectivity.html" class="sidebar-link">
+                <span>◉</span> Connectivity
+            </a>
+
+            <a href="reports.html" class="sidebar-link">
+                <span>▤</span> Report an Issue
+            </a>
+
+            <a href="reports.html#report-history" class="sidebar-link">
+                <span>◷</span> My Reports
+            </a>
+
+            <a href="offline-reports.html" class="sidebar-link">
+                <span>⇅</span> Offline Reports
+            </a>
+
+            <a href="profile.html" class="sidebar-link">
+                <span>♙</span> Profile
+            </a>
+
+            <a href="settings.html" class="sidebar-link">
+                <span>⚙</span> Settings
+            </a>
+        </nav>
+
+
+        <div class="sidebar-bottom">
+            <p>JiraniNet NetworkWatch</p>
+            <span>Resident Portal</span>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+            <button
+                class="menu-toggle"
+                id="menuToggle"
+                type="button"
+                aria-label="Toggle navigation"
+            >☰</button>
+
+            <div>
+                <p class="header-label">COMMUNITY RESIDENT PORTAL</p>
+                <h2>Resident Overview</h2>
+            </div>
+
+            <div class="admin-profile">
+                <span class="admin-avatar">R</span>
+                <div>
+                    <strong>Resident</strong>
+                    <span>Demo account</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="dashboard-content">
+
+            <div class="welcome-section">
+                <div>
+                    <p class="eyebrow">YOUR COMMUNITY CONNECTION</p>
+                    <h1>Welcome to JiraniNet</h1>
+                    <p>
+                        Stay informed about your connectivity and keep track
+                        of network issues reported in your community.
+                    </p>
+                </div>
+            </div>
+
+            <section class="stats-grid" aria-label="Resident report statistics">
+
+                <article class="stat-card">
+                    <div class="stat-icon blue">▤</div>
+                    <p>My Reports</p>
+                    <h2 id="residentTotalReports">—</h2>
+                    <span>Total reports submitted</span>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon orange">◷</div>
+                    <p>Pending Assessment</p>
+                    <h2 id="residentPendingReports">—</h2>
+                    <span>Awaiting assessment</span>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon green">✓</div>
+                    <p>Assessed Reports</p>
+                    <h2 id="residentAssessedReports">—</h2>
+                    <span>Reports with an assessment</span>
+                </article>
+
+            </section>
+
+            <section class="dashboard-panels">
+
+                <article class="dashboard-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Connectivity Support</h3>
+                            <p>Experiencing a network problem?</p>
+                        </div>
+                        <span class="alert-symbol">!</span>
+                    </div>
+
+                    <p>
+                        Report slow connections, service interruptions
+                        and other connectivity problems in your area.
+                    </p>
+
+                    <a href="reports.html" class="panel-link">
+                        Submit a connectivity report →
+                    </a>
+                </article>
+
+                <article class="dashboard-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>My Report History</h3>
+                            <p>Follow up on your submitted reports</p>
+                        </div>
+                        <span class="status-indicator">Resident</span>
+                    </div>
+
+                    <p>
+                        Review your previous reports and their assessment
+                        information.
+                    </p>
+
+                    <a href="reports.html#report-history" class="panel-link">
+                        View my reports →
+                    </a>
+                </article>
+
+            </section>
+
+            <footer class="dashboard-footer">
+                <p>JiraniNet NetworkWatch &copy; 2026</p>
+                <p>Community Network Intelligence Platform</p>
+            </footer>
+
+        </section>
+    </main>
+
+    <script src="js/offline-db.js"></script>
+    <script src="js/resident-dashboard.js"></script>
+
+</body>
+</html>

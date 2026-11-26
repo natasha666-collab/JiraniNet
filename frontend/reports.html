@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f172a">
+    <title>Resident Reports | JiraniNet</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+    <aside class="sidebar" id="sidebar">
+        <a href="/" class="brand sidebar-brand">
+            <span class="brand-mark">J</span>
+            <span>JiraniNet</span>
+        </a>
+
+        <p class="sidebar-label">RESIDENT MENU</p>
+
+        <nav class="sidebar-nav">
+            <a href="resident-dashboard.html" class="sidebar-link">
+                <span>⌂</span> Overview
+            </a>
+
+            <a href="connectivity.html" class="sidebar-link">
+                <span>◉</span> Connectivity
+            </a>
+
+            <a href="reports.html" class="sidebar-link active">
+                <span>▤</span> Report an Issue
+            </a>
+
+            <a href="reports.html#report-history" class="sidebar-link">
+                <span>◷</span> My Reports
+            </a>
+
+            <a href="offline-reports.html" class="sidebar-link">
+                <span>⇅</span> Offline Reports
+            </a>
+
+            <a href="profile.html" class="sidebar-link">
+                <span>♙</span> Profile
+            </a>
+
+            <a href="settings.html" class="sidebar-link">
+                <span>⚙</span> Settings
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>JiraniNet NetworkWatch</p>
+            <span>Resident Portal</span>
+        </div>
+    </aside>
+
+    <div class="app-container">
+
+        <header class="page-header">
+            <button
+                class="menu-toggle"
+                id="menuToggle"
+                type="button"
+                aria-label="Toggle navigation"
+            >
+                ☰
+            </button>
+            <div>
+                <h1>Resident Reports</h1>
+                <p>Community connectivity reports and network insights</p>
+            </div>
+
+            <a href="resident-dashboard.html" class="back-link">
+                Back to Overview
+            </a>
+        </header>
+
+        <main class="reports-container">
+
+            <!-- Report submission -->
+            <section class="report-section" id="report-submission">
+                <div class="section-heading">
+                    <h2>Report a Connectivity Issue</h2>
+                    <p>
+                        Tell us about a network problem in your area.
+                    </p>
+                </div>
+
+                <form id="report-form">
+
+                    <div class="form-group">
+                        <label for="zone">Affected Zone</label>
+                        <select id="zone" name="zone" required>
+                            <option value="">Select your zone</option>
+                            <option value="Zone A">Zone A</option>
+                            <option value="Zone B">Zone B</option>
+                            <option value="Zone C">Zone C</option>
+                            <option value="Zone D">Zone D</option>
+                            <option value="Zone E">Zone E</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="issue-type">Issue Type</label>
+                        <select id="issue-type" name="issue_type" required>
+                            <option value="">Select issue type</option>
+                            <option value="slow_connection">Slow connection</option>
+                            <option value="intermittent_connection">
+                                Intermittent connection
+                            </option>
+                            <option value="no_signal">No signal</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">Describe the Issue</label>
+                        <textarea
+                            id="description"
+                            name="description"
+                            rows="4"
+                            maxlength="1000"
+                            placeholder="Describe what happened..."
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="occurred-at">
+                            When did you experience the issue?
+                        </label>
+                        <input
+                            type="datetime-local"
+                            id="occurred-at"
+                            name="occurred_at"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" id="submit-report">
+                        Submit Report
+                    </button>
+
+                    <p id="form-feedback" role="status" aria-live="polite"></p>
+
+                </form>
+            </section>
+
+            <!-- Report history -->
+            <section class="report-section" id="report-history">
+                <div class="section-heading">
+                    <h2>My Reports</h2>
+                    <p>View your previously submitted connectivity reports.</p>
+                </div>
+
+                <div id="reports-list">
+                    <p class="empty-state">
+                        Your submitted reports will appear here.
+                    </p>
+                </div>
+            </section>
+
+        </main>
+
+    </div>
+<script src="js/offline-db.js"></script>
+<script src="js/reports.js"></script>
+</body>
+</html>

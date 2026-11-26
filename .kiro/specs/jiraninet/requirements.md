@@ -1029,6 +1029,49 @@ The simulated community is assumed to operate in the `Africa/Nairobi` timezone (
 
 The mechanism for persisting the demo session token across page refreshes is a design decision to be resolved in the design specification. Acceptable options include `sessionStorage` or `localStorage`, provided the chosen storage does not expose the token beyond the same origin. Tokens shall not be stored in URL parameters. The design specification must document the chosen approach and its security implications for a demo context.
 
+
+## Report Timestamp Integrity and Confidence
+
+### FR-TI-001: Preserve Client and Server Timestamps
+Every resident report shall retain:
+- `occurred_at`: the client-provided time when the connectivity issue reportedly occurred.
+- `submitted_at`: the server-generated time when the backend received the report.
+
+The server shall never allow the client to overwrite `submitted_at`.
+
+### FR-TI-002: Timestamp Confidence Assessment
+The backend shall calculate a separate timestamp confidence label using the difference between `occurred_at` and `submitted_at`.
+
+Initial prototype thresholds:
+
+| Condition | Confidence |
+|---|---|
+| Delay of 0–15 minutes | HIGH |
+| Delay greater than 15 minutes and up to 2 hours | MEDIUM |
+| Delay greater than 2 hours | LOW |
+| Client timestamp more than 5 minutes in the future | LOW |
+| Client timestamp up to 5 minutes in the future | MEDIUM |
+
+The assessment shall be performed server-side.
+
+### FR-TI-003: Separate Confidence from Correlation Outcome
+Timestamp confidence shall remain separate from the correlation outcome:
+- CORROBORATED
+- UNVERIFIED
+- BLIND_SPOT
+
+A report may have any valid correlation outcome alongside any timestamp confidence label.
+
+A low timestamp confidence shall not automatically invalidate a report or change its correlation outcome.
+
+### FR-TI-004: Offline Submission Considerations
+Reports submitted after being queued offline may have a substantial difference between their incident and server-received timestamps.
+
+The system shall preserve both timestamps and reflect the resulting timestamp confidence. A delay alone shall not be treated as proof of dishonest reporting.
+
+The interface shall distinguish timestamp confidence from network-correlation evidence.
+
+
 ---
 
 *End of JiraniNet Requirements Specification v1.1*

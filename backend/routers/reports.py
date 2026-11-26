@@ -2,7 +2,8 @@
 
 from fastapi import APIRouter
 from fastapi import Depends, HTTPException, Response, status
-from sqlalchemy.orm import Session
+from sqlalchemy import func
+from sqlalchemy.orm import Session, aliased
 
 from backend.auth.dependencies import (
     get_current_role,
@@ -12,6 +13,8 @@ from backend.auth.dependencies import (
 from backend.database import get_db
 from backend.models.resident_report import ResidentReport
 from backend.models.resident import Resident
+from backend.models.network_node import NetworkNode
+from backend.models.telemetry_record import TelemetryRecord
 from backend.models.correlation_record import CorrelationRecord
 from backend.schemas.correlation import CorrelationHistoryResponse
 from backend.schemas.correlation import CorrelationRecordResponse
@@ -267,5 +270,96 @@ def get_report_detail(
             latest_assessment.rationale
             if latest_assessment
             else None
+        ),
+    }
+
+@router.get("/connectivity/summary", tags=["Resident Connectivity"])
+def get_resident_connectivity(
+    db: Session = Depends(get_db),
+    role: str = Depends(require_resident),
+) -> dict:
+    """Return community-level connectivity information for residents."""
+
+    latest_records = (
+        db.query(
+            TelemetryRecord.node_id,
+            func.max(TelemetryRecord.recorded_at).label("latest_timestamp"),
+        )
+        .group_by(TelemetryRecord.node_id)
+        .subquery()
+    )
+
+    latest_telemetry = aliased(TelemetryRecord)
+
+    nodes = (
+        db.query(NetworkNode, latest_telemetry)
+        .outerjoin(
+            latest_records,
+            NetworkNode.id == latest_records.c.node_id,
+        )
+        .outerjoin(
+            latest_telemetry,
+            (
+                (latest_telemetry.node_id == latest_records.c.node_id)
+                & (
+                    latest_telemetry.recorded_at
+                    == latest_records.c.latest_timestamp
+                )
+            ),
+        )
+        .filter(NetworkNode.is_active.is_(True))
+        .all()
+    )
+
+    total_nodes = len(nodes)
+
+    known_statuses = [
+        telemetry.is_up
+        for node, telemetry in nodes
+        if telemetry is not None and telemetry.is_up is not None
+    ]
+
+    up_nodes = sum(status is True for status in known_statuses)
+    down_nodes = sum(status is False for status in known_statuses)
+    unmonitored_nodes = total_nodes - len(known_statuses)
+
+    if not known_statuses:
+        network_status = "unknown"
+    elif up_nodes == total_nodes and unmonitored_nodes == 0:
+        network_status = "available"
+    elif up_nodes > 0:
+        network_status = "degraded"
+    else:
+        network_status = "unavailable"
+
+    def average_metric(attribute: str):
+        values = [
+            float(getattr(telemetry, attribute))
+            for node, telemetry in nodes
+            if telemetry is not None
+            and getattr(telemetry, attribute) is not None
+        ]
+
+        return round(sum(values) / len(values), 2) if values else None
+
+    timestamps = [
+        telemetry.recorded_at
+        for node, telemetry in nodes
+        if telemetry is not None and telemetry.recorded_at is not None
+    ]
+
+    latest_update = max(timestamps) if timestamps else None
+
+    return {
+        "status": network_status,
+        "total_nodes": total_nodes,
+        "active_nodes": up_nodes,
+        "down_nodes": down_nodes,
+        "unmonitored_nodes": unmonitored_nodes,
+        "average_latency_ms": average_metric("latency_ms"),
+        "average_throughput_mbps": average_metric("throughput_mbps"),
+        "average_packet_loss_pct": average_metric("packet_loss_pct"),
+        "last_updated": (
+            str(latest_update) if latest_update else None
         ),
     }

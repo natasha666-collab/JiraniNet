@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Manage connectivity reports saved while offline on JiraniNet.">
+    <title>Offline Reports | JiraniNet</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="dashboard-page">
+
+    <aside class="sidebar" id="sidebar">
+        <a href="/" class="brand sidebar-brand">
+            <span class="brand-mark">J</span>
+            <span>JiraniNet</span>
+        </a>
+
+        <p class="sidebar-label">RESIDENT MENU</p>
+
+        <nav class="sidebar-nav">
+            <a href="resident-dashboard.html" class="sidebar-link">
+                <span>⌂</span> Overview
+            </a>
+            <a href="connectivity.html" class="sidebar-link">
+                <span>◉</span> Connectivity
+            </a>
+            <a href="reports.html" class="sidebar-link">
+                <span>▤</span> Report an Issue
+            </a>
+            <a href="reports.html#report-history" class="sidebar-link">
+                <span>◷</span> My Reports
+            </a>
+            <a href="offline-reports.html" class="sidebar-link active">
+                <span>⇅</span> Offline Reports
+            </a>
+            <a href="profile.html" class="sidebar-link">
+                <span>♙</span> Profile
+            </a>
+            <a href="settings.html" class="sidebar-link">
+                <span>⚙</span> Settings
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>JiraniNet NetworkWatch</p>
+            <span>Resident Portal</span>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+            <button
+                class="menu-toggle"
+                id="menuToggle"
+                type="button"
+                aria-label="Toggle navigation"
+            >☰</button>
+
+            <div>
+                <p class="header-label">RESIDENT CONNECTIVITY</p>
+                <h2>Offline Reports</h2>
+            </div>
+
+            <div class="admin-profile">
+                <span class="admin-avatar">R</span>
+                <div>
+                    <strong>Resident</strong>
+                    <span>Demo account</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="dashboard-content">
+
+            <div class="welcome-section">
+                <div>
+                    <p class="eyebrow">OFFLINECONNECT</p>
+                    <h1>Your Offline Reports</h1>
+                    <p>
+                        View reports saved on this device and synchronize
+                        them when your internet connection returns.
+                    </p>
+                </div>
+            </div>
+
+            <section class="stats-grid">
+
+                <article class="stat-card">
+                    <div class="stat-icon blue">▤</div>
+                    <p>Pending Reports</p>
+                    <h2 id="pendingCount">0</h2>
+                    <span>Waiting to synchronize</span>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon green">✓</div>
+                    <p>Synced Reports</p>
+                    <h2 id="syncedCount">0</h2>
+                    <span>Successfully submitted</span>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon orange">!</div>
+                    <p>Failed Reports</p>
+                    <h2 id="failedCount">0</h2>
+                    <span>Requiring attention</span>
+                </article>
+
+            </section>
+
+            <section class="dashboard-panels">
+
+                <article class="dashboard-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Synchronization Status</h3>
+                            <p id="connectionStatus">Checking connection...</p>
+                        </div>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="btn btn-primary"
+                        id="syncNowButton"
+                    >
+                        Sync Now
+                    </button>
+
+                    <p id="syncFeedback" role="status" aria-live="polite">
+                        Your saved reports will appear here.
+                    </p>
+                </article>
+
+                <article class="dashboard-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Saved Reports</h3>
+                            <p>Reports stored on this device</p>
+                        </div>
+                    </div>
+
+                    <div id="offlineReportsList">
+                        <p class="empty-state">
+                            No offline reports have been saved.
+                        </p>
+                    </div>
+                </article>
+
+            </section>
+
+            <footer class="dashboard-footer">
+                <p>JiraniNet NetworkWatch &copy; 2026</p>
+                <p>Community Network Intelligence Platform</p>
+            </footer>
+
+        </section>
+    </main>
+
+    <script src="js/offline-db.js"></script>
+    <script src="js/offline-reports.js"></script>
+
+</body>
+</html>

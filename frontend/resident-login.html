@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Resident sign-in for JiraniNet.">
+    <title>Resident Sign In | JiraniNet</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="auth-page">
+
+    <header class="landing-header">
+        <div class="container nav-container">
+            <a href="/" class="brand">
+                <span class="brand-mark">J</span>
+                <span>JiraniNet</span>
+            </a>
+
+            <a href="/" class="nav-link">Back to Home</a>
+        </div>
+    </header>
+
+    <main class="auth-main">
+        <section class="auth-card">
+
+            <div class="auth-icon">JN</div>
+
+            <p class="eyebrow">COMMUNITY RESIDENT ACCESS</p>
+
+            <h1>Welcome to JiraniNet</h1>
+
+            <p class="auth-description">
+                Sign in to check your connectivity, report network issues
+                and track your submitted reports.
+            </p>
+
+            <form id="residentLoginForm">
+
+                <div class="form-group">
+                    <label for="residentToken">Resident access token</label>
+
+                    <div class="token-input-wrapper">
+                        <input
+                            type="password"
+                            id="residentToken"
+                            name="residentToken"
+                            placeholder="Enter your resident token"
+                            autocomplete="off"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            id="toggleResidentToken"
+                            class="toggle-token"
+                            aria-label="Show token"
+                        >
+                            Show
+                        </button>
+                    </div>
+                </div>
+
+                <p id="residentLoginError" class="login-error"
+                   role="alert" hidden></p>
+
+                <button type="submit" id="residentLoginButton"
+                        class="btn btn-primary auth-submit">
+                    Sign In to Resident Portal
+                </button>
+
+            </form>
+
+            <div class="auth-notice">
+                <strong>Demo environment</strong>
+                <p>
+                    JiraniNet currently uses demonstration token authentication.
+                    Do not enter personal or production credentials.
+                </p>
+            </div>
+
+            <p class="auth-footer">
+                JiraniNet NetworkWatch &copy; 2026
+            </p>
+
+        </section>
+    </main>
+
+    <script src="js/resident-auth.js"></script>
+
+</body>
+</html>

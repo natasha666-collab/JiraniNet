@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Administrator view of resident connectivity reports on JiraniNet.">
+    <title>Community Reports | JiraniNet</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="dashboard-page">
+
+    <aside class="sidebar" id="sidebar">
+
+        <a href="/" class="brand sidebar-brand">
+            <span class="brand-mark">J</span>
+            <span>JiraniNet</span>
+        </a>
+
+        <p class="sidebar-label">MAIN MENU</p>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="sidebar-link">
+                <span>▦</span> Overview
+            </a>
+
+            <a href="performance.html" class="sidebar-link">
+                <span>⌁</span> Performance
+            </a>
+
+            <a href="nodes.html" class="sidebar-link">
+                <span>◉</span> Network Nodes
+            </a>
+
+            <a href="alerts.html" class="sidebar-link">
+                <span>⚑</span> Alerts
+            </a>
+
+            <a href="admin-reports.html" class="sidebar-link active">
+                <span>▤</span> Community Reports
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>JiraniNet NetworkWatch</p>
+            <span>Administrator Console</span>
+        </div>
+
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+
+            <button
+                class="menu-toggle"
+                id="menuToggle"
+                type="button"
+                aria-label="Toggle navigation"
+            >☰</button>
+
+            <div>
+                <p class="header-label">COMMUNITY INTELLIGENCE</p>
+                <h2>Community Reports</h2>
+            </div>
+
+            <div class="admin-profile">
+                <span class="admin-avatar">A</span>
+                <div>
+                    <strong>Administrator</strong>
+                    <span>NetworkWatch Console</span>
+                </div>
+            </div>
+
+        </header>
+
+        <section class="dashboard-content">
+
+            <div class="welcome-section">
+                <div>
+                    <p class="eyebrow">RESIDENT FEEDBACK</p>
+                    <h1>Resident Connectivity Reports</h1>
+                    <p>
+                        Review connectivity issues submitted by residents
+                        and compare community feedback with network conditions.
+                    </p>
+                </div>
+            </div>
+
+            <section class="stats-grid">
+
+                <article class="stat-card">
+                    <div class="stat-icon blue">▤</div>
+                    <p>Total Reports</p>
+                    <h2 id="totalReports">0</h2>
+                    <span>Reports received</span>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon orange">◷</div>
+                    <p>Pending Review</p>
+                    <h2 id="pendingReports">0</h2>
+                    <span>Awaiting review</span>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon green">✓</div>
+                    <p>Corroborated</p>
+                    <h2 id="corroboratedReports">0</h2>
+                    <span>Supported by telemetry</span>
+                </article>
+
+            </section>
+
+            <section class="dashboard-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h3>Submitted Reports</h3>
+                        <p>Community connectivity feedback</p>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="btn btn-primary"
+                        id="refreshReports"
+                    >
+                        Refresh Reports
+                    </button>
+                </div>
+
+                <p id="reportsFeedback" role="status" aria-live="polite">
+                    Loading community reports...
+                </p>
+
+                <div id="communityReportsList">
+                    <p class="empty-state">
+                        Community reports will appear here.
+                    </p>
+                </div>
+
+            </section>
+
+            <footer class="dashboard-footer">
+                <p>JiraniNet NetworkWatch &copy; 2026</p>
+                <p>Community Network Intelligence Platform</p>
+            </footer>
+
+        </section>
+
+    </main>
+
+    <script src="js/admin-reports.js"></script>
+
+</body>
+</html>

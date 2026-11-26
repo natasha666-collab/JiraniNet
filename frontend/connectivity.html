@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Resident network connectivity information on JiraniNet.">
+    <title>Connectivity | JiraniNet</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="dashboard-page">
+
+    <aside class="sidebar" id="sidebar">
+        <a href="/" class="brand sidebar-brand">
+            <span class="brand-mark">J</span>
+            <span>JiraniNet</span>
+        </a>
+
+        <p class="sidebar-label">RESIDENT MENU</p>
+
+        <nav class="sidebar-nav">
+            <a href="resident-dashboard.html" class="sidebar-link">
+                <span>⌂</span> Overview
+            </a>
+
+            <a href="connectivity.html" class="sidebar-link active">
+                <span>◉</span> Connectivity
+            </a>
+
+            <a href="reports.html" class="sidebar-link">
+                <span>▤</span> Report an Issue
+            </a>
+
+            <a href="reports.html#report-history" class="sidebar-link">
+                <span>◷</span> My Reports
+            </a>
+
+            <a href="offline-reports.html" class="sidebar-link">
+                <span>⇅</span> Offline Reports
+            </a>
+
+            <a href="profile.html" class="sidebar-link">
+                <span>♙</span> Profile
+            </a>
+
+            <a href="settings.html" class="sidebar-link">
+                <span>⚙</span> Settings
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>JiraniNet NetworkWatch</p>
+            <span>Resident Portal</span>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+            <button
+                class="menu-toggle"
+                id="menuToggle"
+                type="button"
+                aria-label="Toggle navigation"
+            >☰</button>
+
+            <div>
+                <p class="header-label">RESIDENT CONNECTIVITY</p>
+                <h2>Connectivity</h2>
+            </div>
+
+            <div class="admin-profile">
+                <span class="admin-avatar">R</span>
+                <div>
+                    <strong>Resident</strong>
+                    <span>Demo account</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="dashboard-content">
+
+            <div class="welcome-section">
+                <div>
+                    <p class="eyebrow">YOUR NETWORK CONNECTION</p>
+                    <h1>Connectivity Overview</h1>
+                    <p>
+                        View network availability and connectivity information
+                        for your community.
+                    </p>
+                </div>
+            </div>
+
+            <section class="stats-grid">
+
+                <article class="stat-card">
+                    <div class="stat-icon blue">◉</div>
+                    <p>Network Status</p>
+                    <h2 id="networkStatus">Checking...</h2>
+                    <span>Community network availability</span>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon green">⌁</div>
+                    <p>Active Network Nodes</p>
+                    <h2 id="activeNodes">—</h2>
+                    <span>Currently available nodes</span>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon orange">!</div>
+                    <p>Nodes Currently Down</p>
+                    <h2 id="networkAlerts">—</h2>
+                    <span>Active nodes reporting connectivity problems</span>
+                </article>
+
+            </section>
+
+            <section class="dashboard-panels">
+
+                <article class="dashboard-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Network Availability</h3>
+                            <p>Current community connectivity information</p>
+                        </div>
+                    </div>
+
+                    <p id="availabilityMessage">
+                        Retrieving network availability information...
+                    </p>
+                </article>
+
+                <article class="dashboard-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Experiencing Connectivity Problems?</h3>
+                            <p>Let the network team know</p>
+                        </div>
+                    </div>
+
+                    <p>
+                        Submit a report if you experience slow connections,
+                        interruptions or other network problems.
+                    </p>
+
+                    <a href="reports.html" class="panel-link">
+                        Report a connectivity issue →
+                    </a>
+                </article>
+
+            </section>
+
+            <footer class="dashboard-footer">
+                <p>JiraniNet NetworkWatch &copy; 2026</p>
+                <p>Community Network Intelligence Platform</p>
+            </footer>
+
+        </section>
+    </main>
+
+    <script src="js/connectivity.js"></script>
+
+</body>
+</html>
