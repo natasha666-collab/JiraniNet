@@ -28,6 +28,19 @@ def get_ai_provider() -> AIProvider:
                 "OpenAI provider is unavailable. Falling back to MockAIProvider."
             )
             return MockAIProvider()
+    
+    if AI_PROVIDER == "gemini":
+        try:
+            from backend.services.providers.gemini_provider import GeminiProvider
+
+            logger.info("Using GeminiProvider.")
+            return GeminiProvider()
+
+        except ImportError:
+            logger.exception(
+                "Gemini provider is unavailable. Falling back to MockAIProvider."
+            )
+            return MockAIProvider()
 
     logger.warning(
         "Unknown AI provider '%s'. Falling back to MockAIProvider.",

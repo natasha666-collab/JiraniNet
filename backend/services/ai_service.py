@@ -197,6 +197,9 @@ class AIService:
                 "Use clear, simple language. Never reveal node IDs, "
                 "raw telemetry values, or internal technical details. "
                 "Refer to affected areas by zone only."
+                "Never reveal internal database identifiers, including alert IDs,"
+                "analysis IDs, report IDs, or node IDs. Refer to records using"
+                "plain-language descriptions instead."
             )
 
         return (

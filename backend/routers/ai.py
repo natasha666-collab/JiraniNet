@@ -53,6 +53,13 @@ def chat_with_ai(
                 detail=result["error"],
             )
 
+        if role == "resident":
+            return {
+                "conversation_id": result["conversation_id"],
+                "response": result["response"],
+                "context_references": {},
+            }
+
         return result
 
     except HTTPException:

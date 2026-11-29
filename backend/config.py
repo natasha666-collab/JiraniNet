@@ -14,7 +14,9 @@ through the environment or a .env file that is excluded from version control.
 import os
 import logging
 from pathlib import Path
+from dotenv import load_dotenv
 
+load_dotenv()
 logger = logging.getLogger(__name__)
 
 # ── Database ──────────────────────────────────────────────────────────────────
@@ -42,10 +44,19 @@ AI_PROVIDER: str = os.getenv("AI_PROVIDER", "mock").lower()
 AI_API_KEY: str = os.getenv("JIRANINET_AI_API_KEY", "")
 AI_MODEL: str = os.getenv("AI_MODEL", "gpt-4o-mini")
 AI_TIMEOUT_SECONDS: int = int(os.getenv("AI_TIMEOUT_SECONDS", "30"))
+GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
+GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 
 if AI_PROVIDER == "openai" and not AI_API_KEY:
     logger.warning(
         "AI_PROVIDER is set to 'openai' but JIRANINET_AI_API_KEY is not set.  "
+        "Falling back to MockAIProvider."
+    )
+    AI_PROVIDER = "mock"
+
+if AI_PROVIDER == "gemini" and not GEMINI_API_KEY:
+    logger.warning(
+        "AI_PROVIDER is set to 'gemini' but GEMINI_API_KEY is not set. "
         "Falling back to MockAIProvider."
     )
     AI_PROVIDER = "mock"
