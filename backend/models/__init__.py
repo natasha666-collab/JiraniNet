@@ -1,4 +1,3 @@
-
 """
 ORM model package.
 
@@ -15,3 +14,7 @@ from backend.models import alert  # noqa: F401
 from backend.models import resident  # noqa: F401
 from backend.models import resident_report  # noqa: F401
 from backend.models import correlation_record  # noqa: F401
+
+# Milestone 4: Jirani AI conversations and messages.
+from backend.models import ai_conversation  # noqa: F401
+from backend.models import ai_message  # noqa: F401

@@ -51,26 +51,31 @@ class TestMockAIProviderComplete:
         result = self._call("hello")
         assert isinstance(result, str)
 
-    def test_zone_a_keyword(self):
-        result = self._call("How is Zone A performing?")
-        assert "Zone A" in result or "zone a" in result.lower()
+        def test_zone_a_keyword(self):
+            result = self._call("How is Zone A performing?")
+            assert "demonstration response" in result.lower()
+            assert "Node A1" not in result
 
-    def test_zone_b_keyword(self):
-        result = self._call("Tell me about Zone B")
-        assert "Zone B" in result or "zone b" in result.lower()
+        def test_zone_b_keyword(self):
+            result = self._call("Tell me about Zone B")
+            assert "demonstration response" in result.lower()
+            assert "Node B1" not in result
 
-    def test_zone_c_keyword(self):
-        result = self._call("zone c status")
-        assert "Zone C" in result or "zone c" in result.lower()
+        def test_zone_c_keyword(self):
+            result = self._call("zone c status")
+            assert "demonstration response" in result.lower()
+            assert "Node C1" not in result
 
-    def test_zone_d_keyword(self):
-        result = self._call("Zone D issues?")
-        assert "Zone D" in result or "zone d" in result.lower()
+        def test_zone_d_keyword(self):
+            result = self._call("Zone D issues?")
+            assert "demonstration response" in result.lower()
+            assert "Node D1" not in result
 
-    def test_zone_e_keyword(self):
-        result = self._call("zone e")
-        assert "Zone E" in result or "zone e" in result.lower()
-
+        def test_zone_e_keyword(self):
+            result = self._call("zone e")
+            assert "demonstration response" in result.lower()
+            assert "Node E1" not in result
+                
     def test_corroborated_keyword(self):
         result = self._call("What does corroborated mean?")
         assert "Corroborated" in result or "corroborated" in result.lower()
@@ -115,14 +120,17 @@ class TestMockAIProviderComplete:
         assert result_lower == result_upper
 
     def test_last_user_message_used(self):
-        """When multiple messages exist, the last user message governs the response."""
+        """The last user message governs the response."""
         messages = [
-            {"role": "user", "content": "Tell me about Zone A"},
-            {"role": "assistant", "content": "[MockAI] Zone A is fine."},
+            {"role": "user", "content": "What is latency?"},
+            {"role": "assistant", "content": "Previous response."},
             {"role": "user", "content": "Now tell me about Zone B"},
         ]
+
         result = self.provider.complete(self.system_prompt, messages)
-        assert "Zone B" in result or "zone b" in result.lower()
+
+        assert "demonstration response" in result.lower()
+        assert "latency is a measure" not in result.lower()
 
     def test_system_prompt_accepted_without_error(self):
         """System prompt may contain any string; mock must not raise."""

@@ -37,67 +37,67 @@ from backend.services.providers.base import AIProvider
 _CANNED_RESPONSES: list[tuple[str, str]] = [
     (
         "zone a",
-        "[MockAI] Zone A status: No significant anomalies are present in "
-        "the current mock context.  Nodes A1, A2 and A3 are reporting "
-        "normal simulated metrics.  (This is a mock response — no real "
-        "telemetry has been retrieved.)",
+        "[MockAI] This is a demonstration response. The mock provider "
+        "does not interpret live network context, so this message should "
+        "not be treated as a current network assessment.",
     ),
     (
         "zone b",
-        "[MockAI] Zone B status: The mock context contains no active "
-        "alerts for Zone B.  Nodes B1, B2 and B3 are within normal "
-        "simulated parameters.  (This is a mock response.)",
+        "[MockAI] This is a demonstration response. The mock provider "
+        "does not interpret live network context, so this message should "
+        "not be treated as a current network assessment.",
     ),
     (
         "zone c",
-        "[MockAI] Zone C status: No anomalies detected in the mock "
-        "context for Zone C.  (This is a mock response.)",
+        "[MockAI] This is a demonstration response. The mock provider "
+        "does not interpret live network context, so this message should "
+        "not be treated as a current network assessment.",
     ),
     (
         "zone d",
-        "[MockAI] Zone D status: No anomalies detected in the mock "
-        "context for Zone D.  (This is a mock response.)",
+        "[MockAI] This is a demonstration response. The mock provider "
+        "does not interpret live network context, so this message should "
+        "not be treated as a current network assessment.",
     ),
     (
         "zone e",
-        "[MockAI] Zone E status: No anomalies detected in the mock "
-        "context for Zone E.  (This is a mock response.)",
+        "[MockAI] This is a demonstration response. The mock provider "
+        "does not interpret live network context, so this message should "
+        "not be treated as a current network assessment.",
     ),
     (
         "corroborated",
         "[MockAI] A Corroborated classification means that available "
-        "telemetry showed conditions consistent with the reported symptom.  "
-        "It does not prove causation.  (This is a mock response.)",
+        "telemetry showed conditions consistent with the reported symptom. "
+        "It does not prove causation. (This is a mock response.)",
     ),
     (
         "unverified",
         "[MockAI] An Unverified classification means that telemetry was "
-        "available but did not show a matching anomaly.  This does not "
-        "mean the resident's report is incorrect.  (This is a mock response.)",
+        "available but did not show a matching anomaly. This does not "
+        "mean the resident's report is incorrect. (This is a mock response.)",
     ),
     (
         "blind spot",
         "[MockAI] A Blind Spot classification means that insufficient "
-        "telemetry data was available to evaluate the report.  "
+        "telemetry data was available to evaluate the report. "
         "(This is a mock response.)",
     ),
     (
         "latency",
         "[MockAI] Latency is a measure of network round-trip delay in "
-        "milliseconds.  An anomaly is detected when current latency "
-        "exceeds the historical mean by more than 2 standard deviations.  "
-        "(This is a mock response.)",
+        "milliseconds. (This is a mock response.)",
     ),
     (
         "packet loss",
         "[MockAI] Packet loss indicates the percentage of transmitted "
-        "data packets that did not reach their destination.  "
+        "data packets that did not reach their destination. "
         "(This is a mock response.)",
     ),
     (
         "downtime",
         "[MockAI] The Node Downtime simulation scenario marks designated "
-        "nodes as DOWN and sets their throughput to zero.  "
+        "nodes as DOWN and sets their throughput to zero. "
         "(This is a mock response.)",
     ),
 ]

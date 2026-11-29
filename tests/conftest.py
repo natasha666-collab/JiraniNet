@@ -31,6 +31,8 @@ from fastapi.testclient import TestClient
 
 from backend.database import Base, get_db
 from backend.main import create_app
+from backend.models.network_node import NetworkNode
+from backend.models.telemetry_record import TelemetryRecord
 
 
 # ── In-memory database fixtures ───────────────────────────────────────────────

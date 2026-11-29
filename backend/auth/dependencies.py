@@ -28,6 +28,8 @@ import logging
 from typing import Literal
 
 from fastapi import Depends, Header, HTTPException, status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+bearer_scheme = HTTPBearer(auto_error=False)
 
 from backend.config import ADMIN_TOKEN, RESIDENT_TOKEN
 
@@ -55,7 +57,9 @@ def _extract_bearer_token(authorization: str) -> str:
     return parts[1]
 
 
-def get_current_role(authorization: str = Header(default="")) -> Role:
+def get_current_role(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+) -> Role:
     """
     FastAPI dependency: validates the Bearer token and returns the role.
 
@@ -67,7 +71,15 @@ def get_current_role(authorization: str = Header(default="")) -> Role:
         def example(role: Role = Depends(get_current_role)):
             ...
     """
-    token = _extract_bearer_token(authorization)
+    if credentials is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authorization header is required.",
+        )
+
+    token = _extract_bearer_token(
+        f"{credentials.scheme} {credentials.credentials}"
+    )
 
     # Use constant-time comparison to prevent timing side-channels.
     # Both comparisons always run regardless of which token matches first.

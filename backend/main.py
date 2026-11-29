@@ -42,6 +42,7 @@ from backend.seed.report_seeder import seed_demo_reports
 from backend.routers import health, alerts, dashboard
 from backend.routers import reports
 from backend.services.simulation import NetworkSimulation
+from backend.routers import ai
 
 
 logging.basicConfig(
@@ -140,7 +141,10 @@ def create_app() -> FastAPI:
         return FileResponse(FRONTEND_DIR / "connectivity.html")
     @app.get("/offline-reports.html", include_in_schema=False)
     async def offline_reports_page():
-        return FileResponse(FRONTEND_DIR / "offline-reports.html")               
+        return FileResponse(FRONTEND_DIR / "offline-reports.html")
+    @app.get("/sw.js", include_in_schema=False)
+    async def service_worker_file():
+        return FileResponse(FRONTEND_DIR / "sw.js")               
     @app.get("/dashboard.html", include_in_schema=False)
     async def dashboard_page():
         return FileResponse(FRONTEND_DIR / "dashboard.html")   
@@ -186,6 +190,7 @@ def create_app() -> FastAPI:
     # Milestone 3+: reports, correlation routers
     app.include_router(reports.router, prefix="/api")
     # Milestone 4+: ai router
+    app.include_router(ai.router, prefix="/api")
 
     return app
 
