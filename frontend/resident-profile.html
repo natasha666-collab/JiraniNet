@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="JiraniNet resident connectivity dashboard.">
+    <title>Resident Dashboard | JiraniNet</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="dashboard-page">
+
+    <aside class="sidebar" id="sidebar">
+        <a href="/" class="brand sidebar-brand">
+            <span class="brand-mark">J</span>
+            <span>JiraniNet</span>
+        </a>
+
+        <p class="sidebar-label">RESIDENT MENU</p>
+
+        
+        <nav class="sidebar-nav">
+            <a href="resident-dashboard.html" class="sidebar-link">
+                <span>⌂</span> Overview
+            </a>
+
+            <a href="connectivity.html" class="sidebar-link">
+                <span>◉</span> Connectivity
+            </a>
+
+            <a href="reports.html" class="sidebar-link">
+                <span>▤</span> Report an Issue
+            </a>
+
+            <a href="reports.html#report-history" class="sidebar-link">
+                <span>◷</span> My Reports
+            </a>
+
+            <a href="offline-reports.html" class="sidebar-link">
+                <span>⇅</span> Offline Reports
+            </a>
+
+            <a href="resident-profile.html" class="sidebar-link active">
+                <span>♙</span> Profile
+            </a>
+
+            <a href="resident-settings.html" class="sidebar-link">
+                <span>⚙</span> Settings
+            </a>
+        </nav>
+
+
+        <div class="sidebar-bottom">
+            <p>JiraniNet NetworkWatch</p>
+            <span>Resident Portal</span>
+        </div>
+    </aside>
+
+    
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+            <button
+                class="menu-toggle"
+                id="menuToggle"
+                type="button"
+                aria-label="Toggle navigation"
+            >☰</button>
+
+            <div>
+                <p class="header-label">COMMUNITY RESIDENT PORTAL</p>
+                <h2>My Profile</h2>
+            </div>
+
+            <div class="admin-profile">
+                <span class="admin-avatar" id="profileAvatar">R</span>
+                <div>
+                    <strong id="headerResidentName">Resident</strong>
+                    <span>Community Resident</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="dashboard-content">
+
+            <div class="welcome-section">
+                <div>
+                    <p class="eyebrow">YOUR ACCOUNT</p>
+                    <h1>Resident Profile</h1>
+                    <p>
+                        View your account information, community details
+                        and activity on JiraniNet.
+                    </p>
+                </div>
+            </div>
+
+            <div
+                id="profileError"
+                class="dashboard-error"
+                role="alert"
+                hidden
+            ></div>
+
+            <section class="dashboard-panels">
+
+                <!-- Personal Information -->
+                <article class="dashboard-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Account Information</h3>
+                            <p>Your resident account details</p>
+                        </div>
+                        <span class="status-indicator">Resident</span>
+                    </div>
+
+                    <div class="profile-details">
+                        <div class="profile-detail-row">
+                            <span>Resident Name</span>
+                            <strong id="profileName">Loading...</strong>
+                        </div>
+
+                        <div class="profile-detail-row">
+                            <span>Resident ID</span>
+                            <strong id="profileResidentId">Loading...</strong>
+                        </div>
+
+                        <div class="profile-detail-row">
+                            <span>Account Type</span>
+                            <strong>Community Resident</strong>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Community Information -->
+                <article class="dashboard-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Community Information</h3>
+                            <p>Your registered community details</p>
+                        </div>
+                    </div>
+
+                    <div class="profile-details">
+                        <div class="profile-detail-row">
+                            <span>Registered Zone</span>
+                            <strong id="profileZone">Loading...</strong>
+                        </div>
+
+                        <div class="profile-detail-row">
+                            <span>Account Status</span>
+                            <strong id="profileAccountStatus">Checking...</strong>
+                        </div>
+
+                        <div class="profile-detail-row">
+                            <span>Portal</span>
+                            <strong>JiraniNet Resident Portal</strong>
+                        </div>
+                    </div>
+                </article>
+
+            </section>
+
+            <!-- Activity Summary -->
+            <section class="dashboard-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>My Activity</h3>
+                        <p>Your contribution to community connectivity reporting</p>
+                    </div>
+                </div>
+
+                <section class="stats-grid" aria-label="Resident activity">
+
+                    <article class="stat-card">
+                        <div class="stat-icon blue">▤</div>
+                        <p>Total Reports</p>
+                        <h2 id="profileTotalReports">—</h2>
+                        <span>Reports submitted</span>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-icon orange">◷</div>
+                        <p>Pending Assessment</p>
+                        <h2 id="profilePendingReports">—</h2>
+                        <span>Awaiting assessment</span>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-icon green">✓</div>
+                        <p>Assessed Reports</p>
+                        <h2 id="profileAssessedReports">—</h2>
+                        <span>Reports assessed</span>
+                    </article>
+
+                </section>
+
+                <a href="reports.html#report-history" class="panel-link">
+                    View my report history →
+                </a>
+            </section>
+
+            <!-- Security -->
+            <section class="dashboard-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Account Security</h3>
+                        <p>Your current portal session</p>
+                    </div>
+                </div>
+
+                <div class="profile-details">
+                    <div class="profile-detail-row">
+                        <span>Session Status</span>
+                        <strong id="profileSessionStatus">Checking...</strong>
+                    </div>
+                </div>
+
+                <a href="resident-settings.html" class="panel-link">
+                    Manage account settings →
+                </a>
+            </section>
+
+            <footer class="dashboard-footer">
+                <p>JiraniNet NetworkWatch &copy; 2026</p>
+                <p>Community Network Intelligence Platform</p>
+            </footer>
+
+        </section>
+    </main>
+
+
+    <script src="js/offline-db.js"></script>
+    <script src="js/resident-profile.js"></script>
+    <script src="js/sw-register.js"></script>
+
+</body>
+</html>

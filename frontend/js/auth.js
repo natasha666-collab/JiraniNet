@@ -10,14 +10,17 @@ const loginButton = document.getElementById("loginButton");
 
 // Show or hide the administrator token
 toggleToken.addEventListener("click", () => {
-    const isHidden = tokenInput.type === "password";
+    const isCurrentlyHidden = tokenInput.type === "password";
 
-    tokenInput.type = isHidden ? "text" : "password";
-    toggleToken.textContent = isHidden ? "Hide" : "Show";
-    toggleToken.setAttribute(
-        "aria-label",
-        isHidden ? "Hide token" : "Show token"
-    );
+    if (isCurrentlyHidden) {
+        tokenInput.type = "text";
+        toggleToken.textContent = "Hide";
+        toggleToken.setAttribute("aria-label", "Hide token");
+    } else {
+        tokenInput.type = "password";
+        toggleToken.textContent = "Show";
+        toggleToken.setAttribute("aria-label", "Show token");
+    }
 });
 
 // Display an error message

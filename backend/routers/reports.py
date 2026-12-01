@@ -214,6 +214,21 @@ def reassess_resident_report(
         raise
 
     return assessment
+    
+@router.get("/profile")
+def get_my_profile(
+    db: Session = Depends(get_db),
+    role: str = Depends(require_resident),
+):
+    """Return the profile of the authenticated resident only."""
+
+    resident = get_or_create_live_resident(db)
+
+    return {
+        "id": resident.id,
+        "display_name": resident.display_name,
+        "is_demo": resident.is_demo,
+    }
 
 @router.get(
     "/{report_id}",

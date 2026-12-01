@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="JiraniNet AI-powered network intelligence and insights.">
+    <title>AI Insights | JiraniNet</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="dashboard-page">
+
+    <aside class="sidebar" id="sidebar">
+        <a href="/" class="brand sidebar-brand">
+            <span class="brand-mark">J</span>
+            <span>JiraniNet</span>
+        </a>
+
+        <p class="sidebar-label">MAIN MENU</p>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="sidebar-link">
+                <span>▦</span> Overview
+            </a>
+            <a href="performance.html" class="sidebar-link">
+                <span>⌁</span> Performance
+            </a>
+            <a href="nodes.html" class="sidebar-link">
+                <span>◉</span> Network Nodes
+            </a>
+            <a href="alerts.html" class="sidebar-link">
+                <span>⚑</span> Alerts
+            </a>
+            <a href="admin-reports.html" class="sidebar-link">
+                <span>📋</span> Community Reports
+            </a>
+            <a href="ai-insights.html" class="sidebar-link">
+                <span>✧</span> AI Insights
+            </a>
+            <a href="settings.html" class="sidebar-link active">
+                <span>⚙</span> Settings
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>JiraniNet NetworkWatch</p>
+            <span>Administrator Console</span>
+        </div>
+    </aside>
+
+    
+    
+    <main class="dashboard-main">
+        <section class="dashboard-content">
+
+            <div class="welcome-section">
+                <div>
+                    <p class="eyebrow">ADMINISTRATION</p>
+                    <h1>Administrator Settings</h1>
+                    <p>
+                        Manage your JiraniNet dashboard preferences,
+                        alert settings, AI configuration and security.
+                    </p>
+                </div>
+            </div>
+
+            <section class="dashboard-panels">
+
+                <!-- Dashboard Preferences -->
+                <article class="dashboard-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Dashboard Preferences</h3>
+                            <p>Customize your dashboard experience.</p>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <div class="settings-row">
+                            <div>
+                                <h3>Automatic Refresh</h3>
+                                <p>Automatically refresh dashboard information.</p>
+                            </div>
+                            <label class="settings-switch">
+                                <input type="checkbox" id="autoRefresh">
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="settings-row">
+                            <div>
+                                <h3>Refresh Interval</h3>
+                                <p>Choose how frequently information refreshes.</p>
+                            </div>
+                            <select id="refreshInterval" class="settings-select">
+                                <option value="30">30 seconds</option>
+                                <option value="60">1 minute</option>
+                                <option value="300">5 minutes</option>
+                            </select>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Alert Preferences -->
+                <article class="dashboard-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Alert Preferences</h3>
+                            <p>Choose which events appear on your dashboard.</p>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <div class="settings-row">
+                            <div>
+                                <h3>Active Network Alerts</h3>
+                                <p>Display active network alerts.</p>
+                            </div>
+                            <label class="settings-switch">
+                                <input type="checkbox" id="showAlerts">
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="settings-row">
+                            <div>
+                                <h3>Community Report Updates</h3>
+                                <p>Display community report updates.</p>
+                            </div>
+                            <label class="settings-switch">
+                                <input type="checkbox" id="showReports">
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- AI Configuration -->
+                <article class="dashboard-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>AI Configuration</h3>
+                            <p>Current Jirani AI configuration.</p>
+                        </div>
+                        <span class="status-indicator">AI Provider</span>
+                    </div>
+
+                    <div class="settings-card">
+                        <div class="settings-row">
+                            <div>
+                                <h3>AI Provider</h3>
+                                <p>Configured backend provider.</p>
+                            </div>
+                            <span class="settings-value" id="aiProvider">Loading...</span>
+                        </div>
+
+                        <div class="settings-row">
+                            <div>
+                                <h3>AI Model</h3>
+                                <p>Currently configured model.</p>
+                            </div>
+                            <span class="settings-value" id="aiModel">Loading...</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Security -->
+                <article class="dashboard-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Security & Session</h3>
+                            <p>Manage your administrator session.</p>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <div class="settings-row">
+                            <div>
+                                <h3>Administrator Session</h3>
+                                <p id="sessionStatus">Checking session...</p>
+                            </div>
+                            <span class="settings-status" id="sessionBadge">
+                                Checking
+                            </span>
+                        </div>
+
+                        <div class="settings-row">
+                            <div>
+                                <h3>Sign Out</h3>
+                                <p>End your current administrator session.</p>
+                            </div>
+                            <button
+                                type="button"
+                                class="btn btn-secondary"
+                                id="logoutButton"
+                            >
+                                Sign Out
+                            </button>
+                        </div>
+                    </div>
+                </article>
+
+            </section>
+
+            <div class="settings-actions">
+                <p id="settingsMessage" role="status"></p>
+                <button type="button" class="btn btn-primary" id="saveSettings">
+                    Save Preferences
+                </button>
+            </div>
+
+        </section>
+    </main>
+
+
+    <script src="js/settings.js"></script>
+
+</body>
+</html>

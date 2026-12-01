@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="JiraniNet AI-powered network intelligence and insights.">
+    <title>AI Insights | JiraniNet</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="dashboard-page">
+
+    <aside class="sidebar" id="sidebar">
+        <a href="/" class="brand sidebar-brand">
+            <span class="brand-mark">J</span>
+            <span>JiraniNet</span>
+        </a>
+
+        <p class="sidebar-label">MAIN MENU</p>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="sidebar-link">
+                <span>▦</span> Overview
+            </a>
+            <a href="performance.html" class="sidebar-link">
+                <span>⌁</span> Performance
+            </a>
+            <a href="nodes.html" class="sidebar-link">
+                <span>◉</span> Network Nodes
+            </a>
+            <a href="alerts.html" class="sidebar-link">
+                <span>⚑</span> Alerts
+            </a>
+            <a href="admin-reports.html" class="sidebar-link">
+                <span>📋</span> Community Reports
+            </a>
+            <a href="ai-insights.html" class="sidebar-link active">
+                <span>✧</span> AI Insights
+            </a>
+            <a href="settings.html" class="sidebar-link">
+                <span>⚙</span> Settings
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>JiraniNet NetworkWatch</p>
+            <span>Administrator Console</span>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+            <button
+                class="menu-toggle"
+                id="menuToggle"
+                type="button"
+                aria-label="Toggle navigation"
+            >☰</button>
+
+            <div>
+                <p class="header-label">NETWORKWATCH ADMINISTRATION</p>
+                <h2>AI Insights</h2>
+            </div>
+
+            <div class="admin-profile">
+                <span class="admin-avatar">A</span>
+                <div>
+                    <strong>Administrator</strong>
+                    <span>Demo account</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="dashboard-content">
+
+            <div class="welcome-section">
+                <div>
+                    <p class="eyebrow">NETWORK INTELLIGENCE</p>
+                    <h1>AI-Powered Network Insights</h1>
+                    <p>
+                        Understand network conditions, identify recurring
+                        connectivity problems and discover patterns across
+                        your community network.
+                    </p>
+                </div>
+
+                <div class="refresh-action-group">
+                    <button
+                        class="btn btn-primary"
+                        id="refreshInsights"
+                        type="button"
+                    >
+                        ↻ Refresh Insights
+                    </button>
+
+                    <p
+                        class="performance-updated"
+                        id="insightsRefreshStatus"
+                        aria-live="polite"
+                    >
+                        Waiting for insights...
+                    </p>
+                </div>
+            </div>
+
+            <div
+                id="insightsError"
+                class="dashboard-error"
+                role="alert"
+                hidden
+            ></div>
+
+            <section class="stats-grid" aria-label="AI insight statistics">
+
+                <article class="stat-card">
+                    <div class="stat-icon blue">✧</div>
+                    <p>Network Health</p>
+                    <h2 id="networkHealth">—</h2>
+                    <span>Overall network assessment</span>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon orange">⚑</div>
+                    <p>Active Anomalies</p>
+                    <h2 id="activeAnomalies">—</h2>
+                    <span>Detected network irregularities</span>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon green">✓</div>
+                    <p>Corroborated Reports</p>
+                    <h2 id="corroboratedReports">—</h2>
+                    <span>Reports supported by telemetry</span>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon orange">!</div>
+                    <p>Unverified Reports</p>
+                    <h2 id="unverifiedReports">—</h2>
+                    <span>Reports not confirmed by telemetry</span>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon red">◉</div>
+                    <p>Blind Spots</p>
+                    <h2 id="blindSpotReports">—</h2>
+                    <span>Reports lacking sufficient telemetry</span>
+                </article>
+
+            </section>
+
+            <section class="dashboard-panels">
+
+                <article class="dashboard-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Network Health Analysis</h3>
+                            <p>AI assessment of current network conditions</p>
+                        </div>
+                        <span class="status-indicator">AI Analysis</span>
+                    </div>
+
+                    <div id="networkHealthAnalysis">
+                        <p>
+                            Network health insights will appear here
+                            after the analysis is loaded.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="dashboard-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Recurring Connectivity Issues</h3>
+                            <p>Patterns identified from resident reports</p>
+                        </div>
+                    </div>
+
+                    <div id="recurringIssues">
+                        <p>
+                            Recurring connectivity patterns will appear
+                            here when sufficient data is available.
+                        </p>
+                    </div>
+                </article>
+
+            </section>
+
+            <section class="dashboard-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Zone-by-Zone Insights</h3>
+                        <p>Network conditions across all five zones</p>
+                    </div>
+                </div>
+
+                <div id="zoneInsights">
+                    <p>
+                        Zone analysis will appear here after network
+                        data has been retrieved.
+                    </p>
+                </div>
+            </section>
+
+            <section class="dashboard-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>AI Recommendations</h3>
+                        <p>Suggested actions based on network evidence</p>
+                    </div>
+                </div>
+
+                <div id="aiRecommendations">
+                    <p>
+                        Recommendations will appear here after
+                        the AI analysis is complete.
+                    </p>
+                </div>
+            </section>
+
+            <footer class="dashboard-footer">
+                <p>JiraniNet NetworkWatch &copy; 2026</p>
+                <p>Community Network Intelligence Platform</p>
+            </footer>
+
+        </section>
+    </main>
+
+    <script src="js/ai-insights.js"></script>
+
+</body>
+</html>

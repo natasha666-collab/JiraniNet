@@ -877,6 +877,11 @@ input:focus-visible {
     color: var(--primary-dark);
 }
 
+/* Hide Edge's built-in password reveal icon */
+.token-input-wrapper input::-ms-reveal {
+    display: none;
+}
+
 .auth-submit {
     width: 100%;
     padding: 15px;
@@ -1998,5 +2003,139 @@ input:focus-visible {
 
     .access-section .section-header h2 {
         font-size: 1.65rem;
+    }
+}
+
+/* =========================================
+   ADMIN SETTINGS PAGE
+========================================= */
+
+.settings-card {
+    background: var(--card-bg, #ffffff);
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: 12px;
+    padding: 8px 22px;
+}
+
+.settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--border-color, #e5e7eb);
+}
+
+.settings-row:last-child {
+    border-bottom: none;
+}
+
+.settings-row h3 {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 0 5px;
+}
+
+.settings-row p {
+    font-size: 13px;
+    color: var(--text-muted, #6b7280);
+    margin: 0;
+}
+
+.settings-select {
+    min-width: 145px;
+    padding: 10px 12px;
+    border: 1px solid var(--border-color, #d1d5db);
+    border-radius: 8px;
+    background: var(--card-bg, #ffffff);
+    color: inherit;
+    font: inherit;
+}
+
+.settings-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--primary-color, #2563eb);
+}
+
+.settings-status {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #dcfce7;
+    color: #166534;
+}
+
+.settings-switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+}
+
+.settings-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.switch-slider {
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+    background: #cbd5e1;
+    border-radius: 24px;
+    transition: 0.2s;
+}
+
+.switch-slider::before {
+    content: "";
+    position: absolute;
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: 0.2s;
+}
+
+.settings-switch input:checked + .switch-slider {
+    background: var(--primary-color, #2563eb);
+}
+
+.settings-switch input:checked + .switch-slider::before {
+    transform: translateX(20px);
+}
+
+.settings-switch input:focus-visible + .switch-slider {
+    outline: 2px solid var(--primary-color, #2563eb);
+    outline-offset: 3px;
+}
+
+.settings-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.settings-actions p {
+    font-size: 13px;
+    color: var(--text-muted, #6b7280);
+}
+
+@media (max-width: 600px) {
+    .settings-row {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .settings-actions {
+        align-items: stretch;
+        flex-direction: column;
     }
 }

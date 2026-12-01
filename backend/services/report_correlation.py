@@ -88,21 +88,22 @@ def assess_report(db: Session, report) -> dict:
     sufficient_pairs = 0
     anomalous_metrics = set()
 
+    
     for node in nodes:
-        # Get the latest telemetry reading within the incident window.
-        record = (
+        # Retrieve ALL telemetry readings within the incident window.
+        records = (
             db.query(TelemetryRecord)
             .filter(
                 TelemetryRecord.node_id == node.id,
                 TelemetryRecord.recorded_at >= window_start.isoformat(),
                 TelemetryRecord.recorded_at <= window_end.isoformat(),
             )
-            .order_by(TelemetryRecord.recorded_at.desc())
-            .first()
+            .order_by(TelemetryRecord.recorded_at.asc())
+            .all()
         )
 
         for metric in relevant_metrics:
-            if record is None:
+            if not records:
                 evidence.append({
                     "node_id": node.id,
                     "node_name": node.name,
@@ -113,81 +114,106 @@ def assess_report(db: Session, report) -> dict:
                 })
                 continue
 
-            current_value = (
-                record.is_up
-                if metric == "uptime"
-                else getattr(record, metric)
-            )
-                        # A down node cannot provide valid numeric performance readings.
-            # Its uptime status is still assessed separately.
-            if metric != "uptime" and not record.is_up:
-                evidence.append({
-                    "node_id": node.id,
-                    "node_name": node.name,
-                    "metric": metric,
-                    "current_value": None,
-                    "status": INSUFFICIENT_DATA,
-                    "threshold": None,
-                    "reason": (
-                        "Node was down; numeric telemetry is not "
-                        "treated as valid evidence."
-                    ),
-                    "baseline_mean": None,
-                    "baseline_std": None,
-                    "baseline_samples": 0,
-                    "recorded_at": record.recorded_at,
-                })
-                continue
-            # Uptime is evaluated independently of numeric baselines.
-            if metric == "uptime":
-                evaluation = evaluate_metric(
-                    metric="uptime",
-                    current_value=None,
-                    baseline_mean=None,
-                    baseline_std=None,
-                    sample_count=1,
-                    is_up=record.is_up,
-                )
-                baseline = {
-                    "mean": None,
-                    "std": None,
-                    "sample_count": 1,
-                }
-            else:
+            baseline = None
+
+            if metric != "uptime":
                 baseline = calculate_baseline(
                     db=db,
                     node_id=node.id,
                     metric=metric,
                     incident_at=incident_at,
                 )
-                evaluation = evaluate_metric(
-                    metric=metric,
-                    current_value=current_value,
-                    baseline_mean=baseline["mean"],
-                    baseline_std=baseline["std"],
-                    sample_count=baseline["sample_count"],
-                    is_up=record.is_up,
-                )
 
-            if evaluation["status"] != INSUFFICIENT_DATA:
+            evaluations = []
+
+            for record in records:
+                if metric != "uptime" and not record.is_up:
+                    evaluations.append({
+                        "node_id": node.id,
+                        "node_name": node.name,
+                        "metric": metric,
+                        "current_value": None,
+                        "status": INSUFFICIENT_DATA,
+                        "threshold": None,
+                        "reason": (
+                            "Node was down; numeric telemetry is not "
+                            "treated as valid evidence."
+                        ),
+                        "baseline_mean": baseline["mean"],
+                        "baseline_std": baseline["std"],
+                        "baseline_samples": baseline["sample_count"],
+                        "recorded_at": record.recorded_at,
+                    })
+                    continue
+
+                if metric == "uptime":
+                    evaluation = evaluate_metric(
+                        metric="uptime",
+                        current_value=None,
+                        baseline_mean=None,
+                        baseline_std=None,
+                        sample_count=1,
+                        is_up=record.is_up,
+                    )
+
+                    metric_baseline = {
+                        "mean": None,
+                        "std": None,
+                        "sample_count": 1,
+                    }
+                else:
+                    current_value = getattr(record, metric)
+
+                    evaluation = evaluate_metric(
+                        metric=metric,
+                        current_value=current_value,
+                        baseline_mean=baseline["mean"],
+                        baseline_std=baseline["std"],
+                        sample_count=baseline["sample_count"],
+                        is_up=record.is_up,
+                    )
+
+                    metric_baseline = baseline
+
+                evaluations.append({
+                    "node_id": node.id,
+                    "node_name": node.name,
+                    "metric": metric,
+                    "current_value": evaluation["current_value"],
+                    "status": evaluation["status"],
+                    "threshold": evaluation["threshold"],
+                    "reason": evaluation["reason"],
+                    "baseline_mean": metric_baseline["mean"],
+                    "baseline_std": metric_baseline["std"],
+                    "baseline_samples": metric_baseline["sample_count"],
+                    "recorded_at": record.recorded_at,
+                })
+
+            # Prefer an anomalous reading if one occurred anywhere
+            # within the incident window.
+            anomalous_evaluations = [
+                item for item in evaluations
+                if item["status"] == ANOMALY
+            ]
+
+            sufficient_evaluations = [
+                item for item in evaluations
+                if item["status"] != INSUFFICIENT_DATA
+            ]
+
+            if anomalous_evaluations:
+                selected_evidence = anomalous_evaluations[-1]
+                anomalous_metrics.add(metric)
+            elif sufficient_evaluations:
+                selected_evidence = sufficient_evaluations[-1]
+            else:
+                selected_evidence = evaluations[-1]
+
+            if selected_evidence["status"] != INSUFFICIENT_DATA:
                 sufficient_pairs += 1
 
-            if evaluation["status"] == ANOMALY:
-                anomalous_metrics.add(metric)
+            evidence.append(selected_evidence)
 
-            evidence.append({
-                "node_id": node.id,
-                "node_name": node.name,
-                "metric": metric,
-                "current_value": evaluation["current_value"],
-                "status": evaluation["status"],
-                "threshold": evaluation["threshold"],
-                "reason": evaluation["reason"],
-                "baseline_mean": baseline["mean"],
-                "baseline_std": baseline["std"],
-                "baseline_samples": baseline["sample_count"],
-                "recorded_at": record.recorded_at,
-            })
 
     # Determine the report's final outcome.
     if sufficient_pairs == 0:

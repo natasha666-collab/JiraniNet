@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="JiraniNet resident connectivity dashboard.">
+    <title>Resident Settings | JiraniNet</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="dashboard-page">
+
+    <aside class="sidebar" id="sidebar">
+        <a href="/" class="brand sidebar-brand">
+            <span class="brand-mark">J</span>
+            <span>JiraniNet</span>
+        </a>
+
+        <p class="sidebar-label">RESIDENT MENU</p>
+
+        
+        <nav class="sidebar-nav">
+            <a href="resident-dashboard.html" class="sidebar-link">
+                <span>⌂</span> Overview
+            </a>
+
+            <a href="connectivity.html" class="sidebar-link">
+                <span>◉</span> Connectivity
+            </a>
+
+            <a href="reports.html" class="sidebar-link">
+                <span>▤</span> Report an Issue
+            </a>
+
+            <a href="reports.html#report-history" class="sidebar-link">
+                <span>◷</span> My Reports
+            </a>
+
+            <a href="offline-reports.html" class="sidebar-link">
+                <span>⇅</span> Offline Reports
+            </a>
+
+            <a href="resident-profile.html" class="sidebar-link">
+                <span>♙</span> Profile
+            </a>
+
+            <a href="resident-settings.html" class="sidebar-link active">
+                <span>⚙</span> Settings
+            </a>
+        </nav>
+
+
+        <div class="sidebar-bottom">
+            <p>JiraniNet NetworkWatch</p>
+            <span>Resident Portal</span>
+        </div>
+    </aside>
+
+    
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+            <button
+                class="menu-toggle"
+                id="menuToggle"
+                type="button"
+                aria-label="Toggle navigation"
+            >☰</button>
+
+            <div>
+                <p class="header-label">COMMUNITY RESIDENT PORTAL</p>
+                <h2>Settings</h2>
+            </div>
+
+            <div class="admin-profile">
+                <span class="admin-avatar" id="settingsAvatar">R</span>
+                <div>
+                    <strong id="settingsResidentName">Resident</strong>
+                    <span>Community Resident</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="dashboard-content">
+
+            <div class="welcome-section">
+                <div>
+                    <p class="eyebrow">PREFERENCES</p>
+                    <h1>Resident Settings</h1>
+                    <p>
+                        Manage your JiraniNet preferences, notifications
+                        and account security.
+                    </p>
+                </div>
+            </div>
+
+            <div
+                id="settingsError"
+                class="dashboard-error"
+                role="alert"
+                hidden
+            ></div>
+
+            <!-- Notification Preferences -->
+            <section class="dashboard-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Notification Preferences</h3>
+                        <p>Choose which updates you want to see.</p>
+                    </div>
+                </div>
+
+                <div class="settings-card">
+
+                    <div class="settings-row">
+                        <div>
+                            <strong>Connectivity Updates</strong>
+                            <p>Receive updates about community connectivity.</p>
+                        </div>
+                        <label class="settings-switch">
+                            <input type="checkbox" id="connectivityNotifications">
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="settings-row">
+                        <div>
+                            <strong>Report Status Updates</strong>
+                            <p>Receive updates about your submitted reports.</p>
+                        </div>
+                        <label class="settings-switch">
+                            <input type="checkbox" id="reportNotifications">
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Offline Preferences -->
+            <section class="dashboard-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>OfflineConnect Preferences</h3>
+                        <p>Manage your offline reporting experience.</p>
+                    </div>
+                </div>
+
+                <div class="settings-card">
+
+                    <div class="settings-row">
+                        <div>
+                            <strong>Automatic Report Synchronization</strong>
+                            <p>
+                                Automatically synchronize queued reports
+                                when your connection returns.
+                            </p>
+                        </div>
+                        <label class="settings-switch">
+                            <input type="checkbox" id="autoSyncReports">
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="settings-row">
+                        <div>
+                            <strong>Offline Reports</strong>
+                            <p>View reports waiting to synchronize.</p>
+                        </div>
+                        <a href="offline-reports.html" class="panel-link">
+                            View reports →
+                        </a>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Account Information -->
+            <section class="dashboard-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Account Information</h3>
+                        <p>Your current resident account.</p>
+                    </div>
+                </div>
+
+                <div class="profile-details">
+                    <div class="profile-detail-row">
+                        <span>Resident Name</span>
+                        <strong id="settingsProfileName">Loading...</strong>
+                    </div>
+
+                    <div class="profile-detail-row">
+                        <span>Resident ID</span>
+                        <strong id="settingsResidentId">Loading...</strong>
+                    </div>
+
+                    <div class="profile-detail-row">
+                        <span>Account Type</span>
+                        <strong>Community Resident</strong>
+                    </div>
+                </div>
+
+                <a href="resident-profile.html" class="panel-link">
+                    View my profile →
+                </a>
+            </section>
+
+            <!-- Security -->
+            <section class="dashboard-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Security</h3>
+                        <p>Manage your current portal session.</p>
+                    </div>
+                </div>
+
+                <div class="profile-details">
+                    <div class="profile-detail-row">
+                        <span>Session Status</span>
+                        <strong id="settingsSessionStatus">Checking...</strong>
+                    </div>
+                </div>
+
+                <div class="settings-actions">
+                    <button
+                        type="button"
+                        class="btn btn-secondary"
+                        id="residentLogout"
+                    >
+                        Sign Out
+                    </button>
+                </div>
+            </section>
+
+            <div class="settings-actions">
+                <button
+                    type="button"
+                    class="btn btn-primary"
+                    id="saveResidentSettings"
+                >
+                    Save Preferences
+                </button>
+
+                <span id="settingsMessage" role="status"></span>
+            </div>
+
+            <footer class="dashboard-footer">
+                <p>JiraniNet NetworkWatch &copy; 2026</p>
+                <p>Community Network Intelligence Platform</p>
+            </footer>
+
+        </section>
+    </main>
+
+
+    <script src="js/offline-db.js"></script>
+    <script src="js/resident-settings.js"></script>
+    <script src="js/sw-register.js"></script>
+
+</body>
+</html>

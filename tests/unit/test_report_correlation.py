@@ -1,6 +1,7 @@
 """Tests for resident report correlation rules."""
 
 import pytest
+import json
 
 from backend.services.report_correlation import (
     ISSUE_METRIC_MAP,
@@ -339,3 +340,37 @@ def test_invalid_assessment_type_is_rejected(db_session):
         assert False, "Expected ValueError was not raised."
     except ValueError as exc:
         assert "assessment_type" in str(exc)
+
+
+def test_earlier_anomaly_is_detected_when_latest_reading_is_normal(db_session):
+    incident_at = datetime(
+        2026, 11, 23, 9, 0, tzinfo=timezone.utc
+    )
+
+    node = create_correlation_node(db_session)
+    create_correlation_baseline(db_session, node, incident_at)
+
+    # An anomalous reading occurs earlier in the incident window.
+    create_incident_record(
+        db_session,
+        node,
+        incident_at - timedelta(minutes=10),
+        latency=100.0,
+    )
+
+    # A later reading returns to normal.
+    create_incident_record(
+        db_session,
+        node,
+        incident_at - timedelta(minutes=1),
+        latency=10.0,
+    )
+
+    report = make_report("slow_connection", incident_at, zone="A")
+
+    result = assess_report(db_session, report)
+
+    assert result["outcome"] == "CORROBORATED"
+
+    rationale = json.loads(result["rationale"])
+    assert "latency_ms" in rationale["anomalous_metrics"]

@@ -43,6 +43,7 @@ from backend.routers import health, alerts, dashboard
 from backend.routers import reports
 from backend.services.simulation import NetworkSimulation
 from backend.routers import ai
+from backend.routers import insights
 
 
 logging.basicConfig(
@@ -139,12 +140,21 @@ def create_app() -> FastAPI:
     @app.get("/connectivity.html", include_in_schema=False)
     async def connectivity_page():
         return FileResponse(FRONTEND_DIR / "connectivity.html")
+    @app.get("/reports.html", include_in_schema=False)
+    async def reports_page():
+        return FileResponse(FRONTEND_DIR / "reports.html")    
     @app.get("/offline-reports.html", include_in_schema=False)
     async def offline_reports_page():
         return FileResponse(FRONTEND_DIR / "offline-reports.html")
     @app.get("/sw.js", include_in_schema=False)
     async def service_worker_file():
-        return FileResponse(FRONTEND_DIR / "sw.js")               
+        return FileResponse(FRONTEND_DIR / "sw.js")
+    @app.get("/resident-profile.html", include_in_schema=False)
+    async def resident_profile_page():
+        return FileResponse(FRONTEND_DIR / "resident-profile.html")
+    @app.get("/resident-settings.html", include_in_schema=False)
+    async def resident_settings_page():
+        return FileResponse(FRONTEND_DIR / "resident-settings.html")                   
     @app.get("/dashboard.html", include_in_schema=False)
     async def dashboard_page():
         return FileResponse(FRONTEND_DIR / "dashboard.html")   
@@ -160,9 +170,12 @@ def create_app() -> FastAPI:
     @app.get("/admin-reports.html", include_in_schema=False)
     async def admin_reports_page():
         return FileResponse(FRONTEND_DIR / "admin-reports.html")       
-    @app.get("/reports.html", include_in_schema=False)
-    async def reports_page():
-        return FileResponse(FRONTEND_DIR / "reports.html")  
+    @app.get("/ai-insights.html", include_in_schema=False)
+    async def ai_insights_page():
+        return FileResponse(FRONTEND_DIR / "ai-insights.html")
+    @app.get("/settings.html", include_in_schema=False)
+    async def settings_page():
+        return FileResponse(FRONTEND_DIR / "settings.html")      
           
     # ── Global exception handler ──────────────────────────────────────────────
     @app.exception_handler(Exception)
@@ -191,6 +204,7 @@ def create_app() -> FastAPI:
     app.include_router(reports.router, prefix="/api")
     # Milestone 4+: ai router
     app.include_router(ai.router, prefix="/api")
+    app.include_router(insights.router, prefix="/api")
 
     return app
 
