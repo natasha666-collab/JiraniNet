@@ -27,6 +27,12 @@
     --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
 
     --font: "Segoe UI", Arial, sans-serif;
+        /* Compatibility aliases for dashboard and settings components */
+    --radius: var(--radius-md);
+    --card-bg: var(--surface);
+    --border-color: var(--border);
+    --input-bg: var(--surface);
+    --primary-color: var(--primary);
 }
 
 
@@ -42,6 +48,24 @@
 
 html {
     scroll-behavior: smooth;
+    /* keep anchor targets clear of the sticky landing header */
+    scroll-padding-top: 96px;
+}
+
+.skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 8px;
+    z-index: 200;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: var(--navy);
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.skip-link:focus {
+    left: 12px;
 }
 
 body {
@@ -105,21 +129,47 @@ input:focus-visible {
     color: var(--navy);
 }
 
-.brand-icon {
-    display: grid;
-    place-items: center;
-    width: 38px;
-    height: 38px;
-    border-radius: 11px;
-    background: var(--primary);
-    color: white;
-    font-weight: 800;
-}
-
 .brand-highlight {
     color: var(--primary);
 }
 
+.brand-icon,
+.brand-mark {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    font-size: 0;
+}
+
+.brand-icon::before,
+.brand-mark::before {
+    content: "J";
+    color: #0B1120;
+    font-weight: 900;
+    font-size: 23px;
+    position: absolute;
+    left: 7px;
+}
+
+.brand-icon::after,
+.brand-mark::after {
+    content: "N";
+    color: var(--primary);
+    font-weight: 900;
+    font-size: 23px;
+    position: absolute;
+    right: 5px;
+}
 
 /* =========================================
    LANDING PAGE NAVIGATION
@@ -184,7 +234,7 @@ input:focus-visible {
 .hero-section {
     position: relative;
     overflow: hidden;
-    padding: 95px 0 110px;
+    padding: 56px 0 80px;
     background:
         radial-gradient(
             circle at 85% 30%,
@@ -202,10 +252,10 @@ input:focus-visible {
 }
 
 .hero-text h1 {
-    max-width: 650px;
-    font-size: clamp(2.6rem, 5vw, 4.3rem);
+    max-width: 620px;
+    font-size: clamp(2.3rem, 4.2vw, 3.4rem);
     line-height: 1.12;
-    letter-spacing: -2px;
+    letter-spacing: -1.2px;
     margin-bottom: 24px;
     color: var(--navy);
 }
@@ -264,6 +314,14 @@ input:focus-visible {
     border: 1px solid var(--border);
 }
 
+.btn-secondary:hover {
+    background: #F1F5F9;
+}
+
+.hero-actions .btn {
+    min-width: 190px;
+}
+
 .hero-note {
     display: flex;
     align-items: center;
@@ -280,6 +338,11 @@ input:focus-visible {
     display: inline-block;
     border-radius: 50%;
     background: var(--success);
+}
+
+/* grey dot marks demo (not live) data */
+.status-dot-demo {
+    background: #94A3B8;
 }
 
 
@@ -312,12 +375,14 @@ input:focus-visible {
 
 .preview-label {
     color: var(--primary);
-    font-size: 0.65rem;
+    font-size: 0.72rem;
     font-weight: 800;
     letter-spacing: 1.2px;
 }
 
-.preview-header h3 {
+.preview-header h3,
+.preview-header .preview-title {
+    font-weight: 700;
     color: var(--navy);
     font-size: 1.2rem;
     margin-top: 4px;
@@ -328,7 +393,7 @@ input:focus-visible {
     border-radius: 6px;
     background: #EFF6FF;
     color: var(--primary);
-    font-size: 0.62rem;
+    font-size: 0.72rem;
     font-weight: 800;
 }
 
@@ -354,7 +419,7 @@ input:focus-visible {
 
 .preview-stat strong {
     color: var(--navy);
-    font-size: 1.1rem;
+    font-size: 1.45rem;
 }
 
 .preview-chart {
@@ -378,7 +443,7 @@ input:focus-visible {
     align-items: center;
     gap: 6px;
     color: var(--text-secondary);
-    font-size: 0.68rem;
+    font-size: 0.75rem;
 }
 
 .chart-indicator .status-dot {
@@ -400,10 +465,61 @@ input:focus-visible {
     background: linear-gradient(180deg, #60A5FA, #2563EB);
 }
 
+.preview-reports {
+    list-style: none;
+    margin-top: 14px;
+    display: grid;
+    gap: 8px;
+}
+
+.preview-reports li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: #ffffff;
+    color: var(--text-primary);
+    font-size: 0.8rem;
+}
+
+/* status pill used in the landing page preview */
+.pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.pill-ok {
+    background: #DCFCE7;
+    color: #166534;
+}
+
+.pill-warn {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+/* used for report verification status on the admin Overview */
+.pill-danger {
+    background: #FEE2E2;
+    color: #991B1B;
+}
+
+.pill-muted {
+    background: #F1F5F9;
+    color: #475569;
+}
+
 .preview-disclaimer {
     margin-top: 12px;
     color: var(--text-secondary);
-    font-size: 0.68rem;
+    font-size: 0.75rem;
 }
 
 .hero-decoration {
@@ -620,6 +736,11 @@ input:focus-visible {
     font-size: 0.78rem;
 }
 
+.landing-footer .footer-kiro {
+    color: var(--primary);
+    font-weight: 600;
+}
+
 
 /* =========================================
    RESPONSIVE DESIGN
@@ -690,13 +811,17 @@ input:focus-visible {
         height: 33px;
     }
 
+    html {
+        scroll-padding-top: 140px;
+    }
+
     .hero-section {
-        padding: 65px 0 75px;
+        padding: 48px 0 64px;
     }
 
     .hero-text h1 {
-        font-size: 2.7rem;
-        letter-spacing: -1.2px;
+        font-size: 2.2rem;
+        letter-spacing: -0.8px;
     }
 
     .hero-description {
@@ -937,6 +1062,17 @@ input:focus-visible {
     line-height: 1.6;
 }
 
+/* plain text back link (login page header, resident reports header) */
+.back-link {
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+    font-weight: 600;
+}
+
+.back-link:hover {
+    color: var(--primary);
+}
+
 .auth-footer {
     margin-top: 28px;
     color: var(--text-secondary);
@@ -980,6 +1116,8 @@ input:focus-visible {
     background: var(--navy);
     color: #ffffff;
     z-index: 100;
+    /* the menu can be taller than short screens */
+    overflow-y: auto;
 }
 
 .sidebar-brand {
@@ -1030,6 +1168,58 @@ input:focus-visible {
     border-left: 3px solid #60A5FA;
 }
 
+/* blue Home button at the top of admin and resident sidebars */
+.sidebar-link.sidebar-home {
+    margin-bottom: 8px;
+    background: var(--primary);
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+}
+
+.sidebar-link.sidebar-home:hover {
+    background: var(--primary-dark);
+    color: #ffffff;
+}
+
+.sidebar-link.sidebar-home span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sidebar-link.sidebar-home svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* "Back to Overview" link above section page headings */
+.back-to-overview {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    margin-bottom: 14px;
+    padding: 6px 12px;
+    border: 1px solid #BFDBFE;
+    border-radius: 999px;
+    background: #EFF6FF;
+    color: var(--primary-dark);
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.back-to-overview:hover {
+    background: #DBEAFE;
+    color: var(--primary-dark);
+}
+
+/* inside the resident reports flex header the link sits on the heading row */
+.page-header .back-to-overview {
+    margin-bottom: 0;
+}
+
 .sidebar-bottom {
     margin-top: auto;
     padding-top: 20px;
@@ -1054,7 +1244,8 @@ input:focus-visible {
     padding: 32px;
     box-sizing: border-box;
 }
-@media (max-width: 768px) {
+/* matches the 700px breakpoint where the sidebar slides off-screen */
+@media (max-width: 700px) {
     .app-container {
         margin-left: 0;
         padding: 90px 18px 24px;
@@ -1080,7 +1271,7 @@ input:focus-visible {
 .header-label {
     margin-bottom: 5px;
     color: var(--text-secondary);
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 1.3px;
 }
@@ -1136,7 +1327,7 @@ input:focus-visible {
 .admin-profile div span {
     margin-top: 4px;
     color: var(--text-secondary);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .menu-toggle {
@@ -1240,7 +1431,7 @@ input:focus-visible {
 
 .stat-card > p {
     color: var(--text-secondary);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 500;
 }
 
@@ -1253,7 +1444,7 @@ input:focus-visible {
 
 .stat-card > span {
     color: var(--text-secondary);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .dashboard-panels {
@@ -1287,7 +1478,7 @@ input:focus-visible {
 .panel-heading p {
     margin-top: 6px;
     color: var(--text-secondary);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .status-indicator {
@@ -1295,7 +1486,7 @@ input:focus-visible {
     border-radius: 20px;
     background: #DCFCE7;
     color: #15803D;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
 }
 
@@ -1357,7 +1548,7 @@ input:focus-visible {
 
 .alert-summary span {
     color: var(--text-secondary);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .panel-link {
@@ -1391,7 +1582,7 @@ input:focus-visible {
     padding-top: 20px;
     border-top: 1px solid var(--border);
     color: var(--text-secondary);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 @media (max-width: 1100px) {
@@ -1462,6 +1653,38 @@ input:focus-visible {
 @media (max-width: 400px) {
     .stats-grid {
         grid-template-columns: 1fr;
+    }
+}
+
+/* Resident mobile navigation (js/resident-nav.js).
+   Backdrop sits under the sidebar (z-index 100); while the menu is open the
+   menu button moves beside it as a close button so it can be clicked again. */
+.nav-backdrop {
+    display: none;
+}
+
+@media (max-width: 700px) {
+    .nav-backdrop:not([hidden]) {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 99;
+        background: rgba(15, 23, 42, 0.45);
+    }
+
+    body.nav-open .menu-toggle {
+        position: fixed;
+        top: 14px;
+        left: min(267px, calc(100vw - 56px));
+        z-index: 101;
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        border-radius: 10px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+        font-size: 20px;
     }
 }
 
@@ -1675,6 +1898,13 @@ input:focus-visible {
 }
 
 .alert-filter:focus {
+    border-color: var(--primary);
+}
+
+/* .alert-filter sets outline: none, so restore a keyboard focus ring */
+.alert-filter:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.35);
+    outline-offset: 2px;
     border-color: var(--primary);
 }
 
@@ -1897,6 +2127,38 @@ input:focus-visible {
     .reports-container {
         grid-template-columns: 1fr;
     }
+}
+
+/* Report an Issue and My Reports each show one section */
+.reports-container.reports-container-single {
+    grid-template-columns: minmax(0, 820px);
+}
+
+.my-reports-action {
+    margin-top: 18px;
+}
+
+#reports-list {
+    display: grid;
+    gap: 14px;
+}
+
+#reports-list .report-card {
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+}
+
+#reports-list .report-card h3 {
+    margin-bottom: 6px;
+    font-size: 1rem;
+}
+
+#reports-list .report-card p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.6;
 }
 
 @media (max-width: 600px) {
@@ -2138,4 +2400,645 @@ input:focus-visible {
         align-items: stretch;
         flex-direction: column;
     }
+}
+
+/* =========================================
+   NETWORK INSIGHTS NOTE
+========================================= */
+
+.insights-note {
+    margin: 0 0 24px;
+    padding: 14px 16px;
+    border: 1px solid #BFDBFE;
+    border-radius: 10px;
+    background: #EFF6FF;
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.insights-note strong {
+    color: #1D4ED8;
+}
+
+/* Space between stacked full-width panels (Network Insights, resident
+   Profile). Same 28px rhythm as .stats-grid margin-bottom. */
+.insights-section,
+.panel-stack {
+    margin-top: 28px;
+}
+
+/* =========================================
+   ADMIN OVERVIEW: COMMUNITY REPORTS PANEL
+========================================= */
+
+/* full-width panel below the two-column panels (same 20px gap) */
+.overview-reports-panel {
+    margin-top: 20px;
+}
+
+#overviewReportsFeedback {
+    margin-top: 14px;
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.overview-reports {
+    list-style: none;
+    display: grid;
+    gap: 10px;
+    margin: 14px 0 6px;
+}
+
+.overview-report {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: #F8FAFC;
+}
+
+.overview-report strong {
+    display: block;
+    color: var(--text-primary);
+    font-size: 14px;
+}
+
+.overview-report-meta {
+    display: block;
+    margin-top: 2px;
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.overview-reports-panel .empty-state {
+    margin: 14px 0 6px;
+    padding: 20px;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    color: var(--text-secondary);
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+    .overview-reports-panel .panel-heading {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .overview-report {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+/* =========================================
+   ADMIN COMMUNITY REPORTS
+   Scoped to #communityReportsList so resident report cards
+   (reports.js, offline-reports.js) are not affected.
+========================================= */
+
+#reportsFeedback {
+    margin: 14px 0;
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+#communityReportsList {
+    display: grid;
+    gap: 16px;
+}
+
+#communityReportsList .empty-state {
+    padding: 24px;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    color: var(--text-secondary);
+    text-align: center;
+}
+
+#communityReportsList .report-card > p {
+    margin-top: 14px;
+    color: var(--text-primary);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+#communityReportsList .report-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+    margin-top: 12px;
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+#communityReportsList .report-meta p {
+    margin: 0;
+}
+
+#communityReportsList .correlation-details {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #F8FAFC;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+#communityReportsList .correlation-details p + p {
+    margin-top: 6px;
+}
+
+/* =========================================
+   JIRANI AI CHAT WIDGET (js/jirani-chat.js)
+========================================= */
+
+.jirani-launcher {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 95;
+    width: 58px;
+    height: 58px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 2px solid #FFFFFF;
+    border-radius: 50%;
+    background: var(--primary);
+    box-shadow: 0 8px 24px rgba(30, 64, 175, 0.35);
+    cursor: pointer;
+    transition: background 0.2s ease;
+    animation: jirani-float 3.2s ease-in-out infinite;
+}
+
+.jirani-launcher:hover {
+    background: var(--primary-dark);
+}
+
+.jirani-launcher svg {
+    width: 34px;
+    height: 34px;
+}
+
+.jirani-launcher:hover,
+.jirani-launcher:focus-visible {
+    animation-play-state: paused;
+}
+
+@keyframes jirani-float {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-4px); }
+}
+
+.jirani-tip {
+    position: fixed;
+    right: 90px;
+    bottom: 32px;
+    z-index: 95;
+    max-width: 220px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: var(--navy);
+    color: #FFFFFF;
+    font-size: 13px;
+    line-height: 1.4;
+    opacity: 0;
+    transform: translateX(6px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.jirani-launcher:hover + .jirani-tip,
+.jirani-launcher:focus-visible + .jirani-tip,
+.jirani-tip.is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+.jirani-panel {
+    position: fixed;
+    right: 20px;
+    bottom: 92px;
+    z-index: 96;
+    width: min(380px, calc(100vw - 24px));
+    max-height: min(560px, calc(100vh - 120px));
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+    overflow: hidden;
+}
+
+.jirani-panel[hidden] {
+    display: none;
+}
+
+.jirani-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    background: var(--navy);
+    color: #FFFFFF;
+}
+
+.jirani-head-ghost {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #FFFFFF;
+}
+
+.jirani-head-ghost svg {
+    width: 24px;
+    height: 24px;
+}
+
+.jirani-head-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.jirani-head-text strong {
+    display: block;
+    font-size: 15px;
+}
+
+.jirani-head-text span {
+    display: block;
+    color: #CBD5E1;
+    font-size: 12px;
+}
+
+.jirani-close {
+    padding: 2px 9px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #FFFFFF;
+    font-size: 22px;
+    line-height: 1.2;
+    cursor: pointer;
+}
+
+.jirani-close:hover {
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.jirani-log {
+    flex: 1;
+    min-height: 180px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    overflow-y: auto;
+    background: #F8FAFC;
+}
+
+.jirani-msg {
+    max-width: 88%;
+    padding: 10px 13px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.jirani-msg-user {
+    align-self: flex-end;
+    background: var(--primary);
+    color: #FFFFFF;
+    border-bottom-right-radius: 4px;
+}
+
+.jirani-msg-bot {
+    align-self: flex-start;
+    border: 1px solid var(--border);
+    background: #FFFFFF;
+    color: var(--text-primary);
+    border-bottom-left-radius: 4px;
+}
+
+.jirani-msg-pending {
+    color: var(--text-secondary);
+    font-style: italic;
+}
+
+.jirani-sources {
+    display: block;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-size: 12px;
+    white-space: normal;
+}
+
+.jirani-link {
+    color: var(--primary);
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+.jirani-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 16px 12px;
+    background: #F8FAFC;
+}
+
+.jirani-chips[hidden] {
+    display: none;
+}
+
+.jirani-chip {
+    padding: 7px 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: var(--text-secondary);
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.jirani-chip:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.jirani-form {
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.jirani-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px 13px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text-primary);
+}
+
+.jirani-form input:focus-visible {
+    border-color: var(--primary);
+}
+
+.jirani-form button {
+    padding: 11px 16px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: var(--primary);
+    color: #FFFFFF;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.jirani-form button:hover {
+    background: var(--primary-dark);
+}
+
+.jirani-form button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.jirani-note {
+    padding: 0 16px 12px;
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+    .jirani-launcher {
+        right: 14px;
+        bottom: 14px;
+    }
+
+    .jirani-tip {
+        display: none;
+    }
+
+    .jirani-panel {
+        right: 12px;
+        bottom: 84px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .jirani-launcher {
+        animation: none;
+    }
+}
+
+/* Admin Network Simulation page (simulation.html) */
+.sim-content .dashboard-panel,
+.sim-content .stat-card {
+    min-width: 0;   /* let grid items shrink instead of overflowing */
+}
+
+.sim-content .settings-row h3,
+.sim-content .settings-row p,
+.sim-content .settings-actions p,
+.sim-content .stat-card h2 {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+    .sim-content .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sim-content .stat-card h2 {
+        font-size: 22px;
+    }
+
+    .sim-content .dashboard-panel {
+        padding: 18px;
+    }
+
+    .sim-content .settings-card {
+        padding: 4px 14px;
+    }
+
+    .sim-content .settings-row {
+        flex-wrap: wrap;
+    }
+
+    .sim-content .settings-row .btn,
+    .sim-content .settings-actions .btn {
+        width: 100%;
+    }
+
+    .sim-content .settings-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+/* Admin report detail and assessment history (report-detail.html) */
+.report-detail-content .dashboard-panel,
+.report-detail-content .settings-row > * {
+    min-width: 0;
+}
+
+.report-detail-content .settings-row h3 {
+    flex-shrink: 0;
+}
+
+.report-detail-value {
+    color: var(--text-primary);
+    font-size: 13px;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.report-detail-description {
+    margin-top: 16px;
+    color: var(--text-primary);
+    font-size: 14px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.report-detail-message:not(:empty) {
+    margin: -16px 0 20px;
+    color: #166534;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.history-list {
+    display: grid;
+    gap: 14px;
+    margin-top: 16px;
+}
+
+.history-item {
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #F8FAFC;
+    min-width: 0;
+}
+
+.history-item.is-latest {
+    border-color: #93C5FD;
+    background: #EFF6FF;
+}
+
+.history-item-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+}
+
+.history-item-head strong {
+    display: block;
+    color: var(--text-primary);
+    font-size: 14px;
+}
+
+.history-item-time {
+    display: block;
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.history-item-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.history-summary {
+    margin-top: 10px;
+    color: var(--text-primary);
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.history-meta {
+    margin-top: 6px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.history-evidence {
+    margin-top: 10px;
+}
+
+.history-evidence summary {
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.evidence-table {
+    width: 100%;
+    min-width: 720px;
+    border-collapse: collapse;
+    font-size: 12px;
+    text-align: left;
+}
+
+.evidence-table th,
+.evidence-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+}
+
+.evidence-table th {
+    background: var(--background);
+    color: var(--text-secondary);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+    .report-detail-content .settings-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+
+    .report-detail-value {
+        text-align: left;
+    }
+}
+
+/* Resident pages: room below the last controls (for example the report
+   Submit button) so the floating Jirani button never covers them. */
+body.jirani-resident .dashboard-content,
+body.jirani-resident .app-container {
+    padding-bottom: 96px;
 }

@@ -6,6 +6,7 @@ const filterElement = document.getElementById("alertFilter");
 const tableBody = document.getElementById("alertsTableBody");
 
 let allAlerts = [];
+let nodeNames = new Map();
 
 if (!adminToken) {
     window.location.replace("login.html");
@@ -87,7 +88,7 @@ function displayAlerts(alerts) {
     alerts.forEach(alert => {
         const row = tableBody.insertRow();
 
-        createCell(row, `Node ${alert.node_id}`);
+        createCell(row, nodeNames.get(alert.node_id) || `Unknown Node (${alert.node_id})`);
         createCell(row, alert.metric);
         createCell(row, formatValue(alert.current_value));
         createCell(row, formatValue(alert.threshold));
@@ -109,7 +110,9 @@ function applyAlertFilter() {
     displayAlerts(filteredAlerts);
 }
 
-async function loadAlerts() {
+// isInitialLoad: true only for the load when the page opens, so it is not
+// reported as a refresh.
+async function loadAlerts(isInitialLoad = false) {
     if (!adminToken) return;
 
     errorElement.hidden = true;
@@ -117,6 +120,23 @@ async function loadAlerts() {
     refreshButton.textContent = "Loading...";
 
     try {
+        const nodesResponse = await fetch("/api/dashboard/nodes", {
+            method: "GET",
+            headers: {
+                "Authorization": `Bearer ${adminToken}`,
+                "Accept": "application/json"
+            }
+        });
+
+        if (!nodesResponse.ok) {
+            throw new Error("Unable to retrieve network node names.");
+        }
+
+        const nodesData = await nodesResponse.json();
+
+        nodeNames = new Map(
+            (nodesData.nodes || []).map(node => [node.id, node.name])
+        );
         const response = await fetch("/api/alerts", {
             method: "GET",
             headers: {
@@ -142,12 +162,7 @@ async function loadAlerts() {
         updateAlertSummary(allAlerts);
         applyAlertFilter();
 
-        const updatedElement = document.getElementById("alertsUpdated");
-
-        if (updatedElement) {
-            updatedElement.textContent =
-                `✓ Data successfully refreshed at ${new Date().toLocaleTimeString()}`;
-        }
+        window.JiraniAdminStatus?.record(isInitialLoad === true ? "initial" : "manual");
 
     } catch (error) {
         console.error("Alerts loading error:", error);
@@ -161,14 +176,12 @@ async function loadAlerts() {
     }
 }
 
-refreshButton.addEventListener("click", loadAlerts);
+refreshButton.addEventListener("click", () => loadAlerts(false));
 filterElement.addEventListener("change", applyAlertFilter);
 
-const menuToggle = document.getElementById("menuToggle");
-const sidebar = document.getElementById("sidebar");
+// Mobile sidebar navigation: shared js/resident-nav.js
 
-menuToggle.addEventListener("click", () => {
-    sidebar.classList.toggle("open");
-});
+// Shared refresh status line (js/admin-refresh-status.js)
+window.JiraniAdminStatus?.attach("alertsUpdated");
 
-loadAlerts();
+loadAlerts(true);

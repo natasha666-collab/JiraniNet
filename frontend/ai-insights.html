@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="JiraniNet AI-powered network intelligence and insights.">
-    <title>AI Insights | JiraniNet</title>
+    <meta name="description" content="JiraniNet automated network analysis and insights.">
+    <title>Network Insights | JiraniNet</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 
@@ -19,6 +19,9 @@
         <p class="sidebar-label">MAIN MENU</p>
 
         <nav class="sidebar-nav">
+            <a href="index.html" class="sidebar-link sidebar-home">
+                <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg></span> Home
+            </a>
             <a href="dashboard.html" class="sidebar-link">
                 <span>▦</span> Overview
             </a>
@@ -31,11 +34,14 @@
             <a href="alerts.html" class="sidebar-link">
                 <span>⚑</span> Alerts
             </a>
+            <a href="simulation.html" class="sidebar-link">
+                <span>⚡</span> Simulation
+            </a>
             <a href="admin-reports.html" class="sidebar-link">
-                <span>📋</span> Community Reports
+                <span>▤</span> Community Reports
             </a>
             <a href="ai-insights.html" class="sidebar-link active">
-                <span>✧</span> AI Insights
+                <span>✧</span> Network Insights
             </a>
             <a href="settings.html" class="sidebar-link">
                 <span>⚙</span> Settings
@@ -60,7 +66,7 @@
 
             <div>
                 <p class="header-label">NETWORKWATCH ADMINISTRATION</p>
-                <h2>AI Insights</h2>
+                <h2>Network Insights</h2>
             </div>
 
             <div class="admin-profile">
@@ -76,8 +82,11 @@
 
             <div class="welcome-section">
                 <div>
-                    <p class="eyebrow">NETWORK INTELLIGENCE</p>
-                    <h1>AI-Powered Network Insights</h1>
+                    <a href="dashboard.html" class="back-to-overview">
+                        <span aria-hidden="true">←</span> Back to Overview
+                    </a>
+                    <p class="eyebrow">AUTOMATED ANALYSIS</p>
+                    <h1>Automated Network Insights</h1>
                     <p>
                         Understand network conditions, identify recurring
                         connectivity problems and discover patterns across
@@ -104,6 +113,13 @@
                 </div>
             </div>
 
+            <p class="insights-note" role="note">
+                <strong>Rule-based analysis.</strong>
+                These insights are generated automatically from your network
+                data using fixed rules. No language model is used on this page.
+                AI-generated answers come from Jirani AI, which is separate.
+            </p>
+
             <div
                 id="insightsError"
                 class="dashboard-error"
@@ -111,13 +127,13 @@
                 hidden
             ></div>
 
-            <section class="stats-grid" aria-label="AI insight statistics">
+            <section class="stats-grid" aria-label="Network insight statistics">
 
                 <article class="stat-card">
                     <div class="stat-icon blue">✧</div>
-                    <p>Network Health</p>
+                    <p>Nodes Enabled</p>
                     <h2 id="networkHealth">—</h2>
-                    <span>Overall network assessment</span>
+                    <span>Share of nodes enabled in the system</span>
                 </article>
 
                 <article class="stat-card">
@@ -155,15 +171,15 @@
                 <article class="dashboard-panel">
                     <div class="panel-heading">
                         <div>
-                            <h3>Network Health Analysis</h3>
-                            <p>AI assessment of current network conditions</p>
+                            <h3>Network Status Summary</h3>
+                            <p>Automated summary of current network conditions</p>
                         </div>
-                        <span class="status-indicator">AI Analysis</span>
+                        <span class="status-indicator">Rule-based</span>
                     </div>
 
                     <div id="networkHealthAnalysis">
                         <p>
-                            Network health insights will appear here
+                            The network summary will appear here
                             after the analysis is loaded.
                         </p>
                     </div>
@@ -187,11 +203,11 @@
 
             </section>
 
-            <section class="dashboard-panel">
+            <section class="dashboard-panel insights-section">
                 <div class="panel-heading">
                     <div>
-                        <h3>Zone-by-Zone Insights</h3>
-                        <p>Network conditions across all five zones</p>
+                        <h3>Reports by Zone</h3>
+                        <p>Resident reports grouped by zone</p>
                     </div>
                 </div>
 
@@ -203,18 +219,18 @@
                 </div>
             </section>
 
-            <section class="dashboard-panel">
+            <section class="dashboard-panel insights-section">
                 <div class="panel-heading">
                     <div>
-                        <h3>AI Recommendations</h3>
-                        <p>Suggested actions based on network evidence</p>
+                        <h3>Suggested Actions</h3>
+                        <p>Rule-based suggestions from current alerts and reports</p>
                     </div>
                 </div>
 
                 <div id="aiRecommendations">
                     <p>
-                        Recommendations will appear here after
-                        the AI analysis is complete.
+                        Suggested actions will appear here after
+                        the analysis is complete.
                     </p>
                 </div>
             </section>
@@ -227,7 +243,10 @@
         </section>
     </main>
 
-    <script src="js/ai-insights.js"></script>
+    <script src="js/resident-nav.js?v=1"></script>
+    <script src="js/admin-refresh-status.js?v=1"></script>
+    <script src="js/ai-insights.js?v=2"></script>
+    <script src="js/jirani-chat.js"></script>
 
 </body>
 </html>

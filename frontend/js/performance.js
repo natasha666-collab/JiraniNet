@@ -23,7 +23,9 @@ function showError(message) {
     errorElement.hidden = false;
 }
 
-async function loadPerformance() {
+// isInitialLoad: true only for the load when the page opens, so it is not
+// reported as a refresh.
+async function loadPerformance(isInitialLoad = false) {
     if (!adminToken) return;
 
     errorElement.hidden = true;
@@ -65,12 +67,7 @@ async function loadPerformance() {
                 ? new Date(data.recorded_at).toLocaleString()
                 : "No recent recording available";;
         }
-        const refreshStatus = document.getElementById("performanceRefreshStatus");
-
-        if (refreshStatus) {
-            refreshStatus.textContent =
-                `✓ Data successfully refreshed at ${new Date().toLocaleTimeString()}`;
-        }
+        window.JiraniAdminStatus?.record(isInitialLoad === true ? "initial" : "manual");
 
     } catch (error) {
         console.error("Performance loading error:", error);
@@ -81,6 +78,9 @@ async function loadPerformance() {
     }
 }
 
-refreshButton.addEventListener("click", loadPerformance);
+refreshButton.addEventListener("click", () => loadPerformance(false));
 
-loadPerformance();
+// Shared refresh status line (js/admin-refresh-status.js)
+window.JiraniAdminStatus?.attach("performanceRefreshStatus");
+
+loadPerformance(true);

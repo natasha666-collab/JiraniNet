@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0f172a">
-    <title>Resident Reports | JiraniNet</title>
+    <title>Report an Issue | JiraniNet</title>
 
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/style.css?v=5">
 </head>
 
 <body>
@@ -19,6 +19,9 @@
         <p class="sidebar-label">RESIDENT MENU</p>
 
         <nav class="sidebar-nav">
+            <a href="index.html" class="sidebar-link sidebar-home">
+                <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg></span> Home
+            </a>
             <a href="resident-dashboard.html" class="sidebar-link">
                 <span>⌂</span> Overview
             </a>
@@ -31,7 +34,7 @@
                 <span>▤</span> Report an Issue
             </a>
 
-            <a href="reports.html#report-history" class="sidebar-link">
+            <a href="my-reports.html" class="sidebar-link">
                 <span>◷</span> My Reports
             </a>
 
@@ -66,16 +69,16 @@
                 ☰
             </button>
             <div>
-                <h1>Resident Reports</h1>
-                <p>Community connectivity reports and network insights</p>
+                <h1>Report an Issue</h1>
+                <p>Tell us about a connectivity problem in your area</p>
             </div>
 
-            <a href="resident-dashboard.html" class="back-link">
-                Back to Overview
+            <a href="resident-dashboard.html" class="back-link back-to-overview">
+                <span aria-hidden="true">←</span> Back to Overview
             </a>
         </header>
 
-        <main class="reports-container">
+        <main class="reports-container reports-container-single">
 
             <!-- Report submission -->
             <section class="report-section" id="report-submission">
@@ -145,24 +148,13 @@
                 </form>
             </section>
 
-            <!-- Report history -->
-            <section class="report-section" id="report-history">
-                <div class="section-heading">
-                    <h2>My Reports</h2>
-                    <p>View your previously submitted connectivity reports.</p>
-                </div>
-
-                <div id="reports-list">
-                    <p class="empty-state">
-                        Your submitted reports will appear here.
-                    </p>
-                </div>
-            </section>
-
         </main>
 
     </div>
 <script src="js/offline-db.js"></script>
-<script src="js/reports.js"></script>
+<script src="js/resident-nav.js?v=1"></script>
+<script src="js/offline-sync.js?v=1"></script>
+<script src="js/reports.js?v=5"></script>
+<script src="js/jirani-chat.js?v=2" data-role="resident"></script>
 </body>
 </html>

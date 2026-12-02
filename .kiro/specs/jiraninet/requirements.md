@@ -1,10 +1,14 @@
 # JiraniNet — Requirements Specification
 
-**Version:** 1.1  
-**Date:** 14 November 2026  
-**Author:** Solo developer — Kiroween 2026 Hackathon  
-**Submission Deadline:** 4 December 2026  
-**Status:** Approved — ready for design specificationproval
+**Version:** 1.2
+
+**Date:** 2 December 2026
+
+**Author:** Solo developer — Kiroween 2026 Hackathon
+
+**Submission Deadline:** 4 December 2026
+
+**Status:** MVP implemented — see §0 Implementation Status for the as-built state of every requirement
 
 ---
 
@@ -15,6 +19,122 @@
 | 1.0 draft | 14 Nov 2026 | Initial specification |
 | 1.0 rev 1 | 14 Nov 2026 | Applied corrections: idempotency UUID; report ownership; explicit node distribution; per-node/per-metric correlation evaluation; unified anomaly detection service; PWA Background Sync with fallback; auth boundary clarifications; XSS output encoding; UTC/timezone timestamp consistency; MVP priority adjustments |
 | 1.1 | 14 Nov 2026 | Applied audit must-fix corrections: resident_session_id server-side extraction (FR-AUTH-007, §11.1); conflicting-payload HTTP 409 handling (§11.2, §11.4); Service Worker mutation bypass and no authenticated-response caching (FR-OC-003); demo-token page-refresh and IndexedDB restore behaviour (FR-AUTH-003, §15); MVP priority split for reassessment trigger vs comparison view (§13.1); version and cross-reference consistency pass |
+| 1.2 | 2 Dec 2026 | Added §0 Implementation Status from a code-level audit of the MVP: simulation control panel, timestamp confidence and future-time validation, admin report detail/history/reassessment, OfflineConnect shared synchronization. Original requirement text, IDs and priorities are unchanged; §0 records what is actually implemented. |
+
+---
+
+## 0. Implementation Status (as built, v1.2)
+
+This section is authoritative for **current behaviour**. Sections 1–15 keep the original requirement text, IDs and priorities unchanged. Where an implementation differs from the original wording, the difference is stated here. Status values:
+
+- **Implemented**: supported by current code (and backend tests where noted).
+- **Partially implemented**: some of the requirement is met; the gap is stated.
+- **Implemented differently**: the goal is met in a different way; the actual behaviour is stated.
+- **Deferred beyond the current MVP — not implemented.**
+
+Evidence is code-level and from the pytest suite. Frontend behaviour has not been verified by automated browser tests; manual browser testing is the owner's responsibility.
+
+### 0.1 NetworkWatch (FR-NW)
+
+| ID | Status | Current behaviour / gap |
+|---|---|---|
+| FR-NW-001, FR-NW-002 | Implemented | `GET /api/dashboard/nodes`, `/overview`, `/performance` (admin-only); 13 nodes in 5 zones seeded by `backend/seed/seeder.py`. |
+| FR-NW-003 | Partially implemented | Auto refresh (30/60/300 s, default 60) applies to the admin Overview only, configured in browser `localStorage` (`jiraninet_admin_settings`). Other sections refresh manually. A shared status line shows "Data loaded/refreshed at …" and "Auto Refresh disabled at …". |
+| FR-NW-004 | **Deferred beyond the current MVP — not implemented.** | No telemetry history endpoint and no time-series charts. |
+| FR-NW-005, FR-NW-012 | Implemented | `simulation.run_once` → `anomaly_detection.evaluate_telemetry_record` → `alert_manager.process_alert`; one active alert per node/metric, resolved on a NORMAL reading. Known gap: latency/loss/throughput alerts stay active while a node is DOWN (no reading resolves them). |
+| FR-NW-006 | Implemented differently | Alert fields are `current_value`, `threshold`, `reason`, `status`, `first_detected_at`, `last_detected_at`, `resolved_at`; there is no `scenario` field. |
+| FR-NW-007 | Partially implemented | `GET /api/alerts` sorted by `last_detected_at` desc; no pagination. |
+| FR-NW-008 | Partially implemented | `is_up` is exposed and shown in the Nodes table; not browser-verified. |
+| FR-NW-009, FR-NW-010 | Implemented | Admin **Network Simulation** page (`simulation.html`) and `/api/simulation/*` (admin-only). Three scenarios: `normal`, `high_latency_packet_loss` (all nodes: latency ×3, packet loss ≥12%, throughput ×0.5), `node_downtime` (nodes in `NODE_DOWNTIME_TARGETS`, default B2 and D1, reported DOWN with NULL metrics). Changes apply from the next cycle. Start/stop of the single worker. |
+| FR-NW-011 | Implemented | 7 days at 5-minute intervals per node. |
+
+### 0.2 Simulation (FR-SIM)
+
+| ID | Status | Current behaviour / gap |
+|---|---|---|
+| FR-SIM-001, 003, 004, 006, 010 | Implemented | `NetworkSimulation` singleton started/stopped in the FastAPI lifespan; default interval 60 s. |
+| FR-SIM-002 | Partially implemented | Seeded values are reproducible (`random.Random(SEED_RANDOM_SEED + node_id)`); timestamps are anchored to the current time. |
+| FR-SIM-005 | Implemented differently | Single module-level instance; `start()` does nothing while the thread is alive. Exposed to the API through `app.state.simulation`. |
+| FR-SIM-007, FR-SIM-008 | Implemented differently | Scenario names and values as in FR-NW-009 above; downtime stores NULL metrics, not zero throughput. |
+| FR-SIM-009 | Partially implemented | Scenario held in memory (thread-safe); resets to `normal` and the worker restarts when the server restarts. Not persisted to the database. |
+
+### 0.3 Resident ground-truth correlation (FR-RC, §7, §9)
+
+| ID | Status | Current behaviour / gap |
+|---|---|---|
+| FR-RC-001 | Implemented differently | Correlation runs synchronously inside `POST /api/reports`, before the 201 response. |
+| FR-RC-002, FR-RC-013 | Implemented differently | Window is `[occurred_at − 15 min, occurred_at]` (one-sided), all nodes in the zone. |
+| FR-RC-003, 005, 006, 010 | Implemented | Per node/metric evaluation through the shared anomaly service; minimum 5 baseline samples; assessments are insert-only. |
+| FR-RC-004 | Implemented differently | 7-day same-hour (±30 min, community timezone) baseline ending at `occurred_at − 15 min`; sample standard deviation; DOWN records excluded. |
+| FR-RC-007 | Partially implemented | `no_signal` evaluates uptime only (spec also lists packet loss). |
+| FR-RC-008, FR-RC-009, FR-RC-016 | Partially implemented | Outcomes `CORROBORATED` / `UNVERIFIED` / `BLIND_SPOT`; evidence, baseline and summary stored in one JSON `rationale` (one selected reading per node/metric). |
+| FR-RC-011 | Implemented | Admin **Report Detail** page (`report-detail.html`) shows every assessment from `GET /api/reports/{id}/history`, oldest first, latest marked, initial vs reassessment distinguished, with summary, window, metrics and an evidence table. |
+| FR-RC-012 | Implemented | Admin-only Reassess button calling `POST /api/reports/{id}/reassess` (200, synchronous); adds a new `reassessment` record, previous records unchanged. |
+| FR-RC-014, FR-RC-015 | Partially implemented | The rationale summary explains each outcome; the exact explanatory notes in §9.5 are not displayed. |
+| FR-RC-017 | **Deferred beyond the current MVP — not implemented.** | No filtering or pagination of admin reports. |
+| FR-RC-018 | **Deferred beyond the current MVP — not implemented.** | No side-by-side comparison view (the history list is chronological). |
+| §9.6 reassessment rules | Implemented differently | Stored as `assessment_type = "reassessment"`; no `triggered_by` field; "Latest" label shown in the admin UI. |
+
+### 0.4 Jirani AI (FR-AI)
+
+| ID | Status | Current behaviour / gap |
+|---|---|---|
+| FR-AI-001 | Implemented | `POST /api/ai/chat` for admin and resident tokens. Floating widget (`jirani-chat.js`) on every admin page and all seven resident pages; each page reads only its own role's token (`data-role="resident"` on resident pages). |
+| FR-AI-002, 007, 008, 010, 011 | Implemented | Read-only context; grounding rules in the system prompt; resident context strips node names and values; provider failure returns 503. |
+| FR-AI-003 | Implemented | Providers: mock (default), OpenAI, Gemini via `providers/factory.py`; falls back to mock when a key is missing. |
+| FR-AI-004, FR-AI-006 | Partially implemented | Context uses latest active alerts, latest correlations and latest telemetry per node; admin responses include alert/analysis ids; resident responses return `context_references: {}`. |
+| FR-AI-005 | **Deferred beyond the current MVP — not implemented.** | No retrieval of older incidents by time period. |
+| FR-AI-009 | Partially implemented | Conversations stored in `ai_conversations` / `ai_messages`, scoped by owner and role; history shown from browser `sessionStorage`; no read-history endpoint. |
+
+### 0.5 OfflineConnect (FR-OC)
+
+| ID | Status | Current behaviour / gap |
+|---|---|---|
+| FR-OC-001 | Partially implemented | Multi-page app with a service worker; no web app manifest or icons, so it is not installable. |
+| FR-OC-002 | Partially implemented | `sw-register.js` is included on three resident pages (dashboard, profile, settings). |
+| FR-OC-003 | Implemented differently | The service worker never intercepts `/api/*` or non-GET requests, so authenticated responses are never cached. |
+| FR-OC-004, FR-OC-005 | Implemented differently | Resident pages precached (cache-first); CSS/JS network-first with cache fallback; offline use requires one earlier online visit. Cache name `jiraninet-static-v11`. |
+| FR-OC-006, 007, 008 | Implemented differently | Client UUID field is `idempotency_key` (not `client_report_id`); reports queued in IndexedDB `jiraninet-offline` / `pending_reports`; every retry resends the original key; the server returns the existing report for a repeated key. |
+| FR-OC-009 | **Deferred beyond the current MVP — not implemented.** | No Background Sync API. |
+| FR-OC-010, 011, 012, 013 | Implemented | Shared `js/offline-sync.js` on all seven resident pages: runs on page load, on the `online` event, on a retry timer and via Sync Now; one run at a time (in-page flag + Web Locks across tabs). |
+| FR-OC-014 | Implemented | Network errors, 408, 429, 5xx → `pending` with backoff (30 s doubling, max 10 min). 400/409/422 and other 4xx → `failed` with the server's message. 401/403 → `auth_required`, run stops, retried only on page load or Sync Now. Reports are never deleted by sync. |
+| FR-OC-015 | Partially implemented | Statuses (Pending, Syncing, Synced, Failed, Sign-in required) and explanations shown on Offline Reports only. |
+| FR-OC-016 | **Deferred beyond the current MVP — not implemented.** | No cached FAQ/contact pages. |
+
+### 0.6 Authentication and security (FR-AUTH, SR)
+
+| ID | Status | Current behaviour / gap |
+|---|---|---|
+| FR-AUTH-001 to 006, 008 to 011 | Implemented | Two demo bearer tokens from `.env`, compared with `hmac.compare_digest`; 401 missing/invalid, 403 wrong role; tokens in `sessionStorage`; residents see only their own reports. |
+| FR-AUTH-007, SR-011 | Implemented differently | The resident identity is an HMAC derived from the token, mapped to one "live resident" record. **Known limitation:** one shared resident token means one resident identity, so isolation between different residents does not exist in this demo. |
+| SR-005 | Partially implemented | Zone, issue type, UUID, timezone and future-time checks; no whitespace stripping. |
+| SR-006 | Implemented differently | Some admin views use `innerHTML` with every dynamic value HTML-escaped; newer views use `textContent`. |
+| SR-012 | **Deferred beyond the current MVP — not implemented.** | List endpoints have no limit/offset. |
+| SR-016 | Implemented differently | Unique `idempotency_key`. |
+| CSP header, `Cache-Control: no-store` on API | **Deferred beyond the current MVP — not implemented.** | Optional dev-only `Cache-Control: no-cache` for frontend files when `JIRANINET_DEV_NO_CACHE=1`. |
+
+### 0.7 Timestamp integrity (FR-TI)
+
+| ID | Status | Current behaviour / gap |
+|---|---|---|
+| FR-TI-001 | Implemented | `occurred_at` as submitted (never adjusted); `submitted_at` set by the server. |
+| FR-TI-002 | Implemented | Derived on read by `backend/services/timestamp_confidence.py` from the two stored timestamps (normalised to UTC): **High** 0–15 min, **Medium** >15–60 min, **Low** >60 min, **Unknown** for invalid timestamps or an occurrence more than 5 minutes after submission. Returned as `timestamp_confidence` and `submission_delay_minutes` on every report response. |
+| FR-TI-003 | Implemented | Confidence never affects correlation; low-confidence reports are still correlated (tested). |
+| FR-TI-004 | Implemented | `occurred_at` more than 5 minutes in the future is rejected with 422 ("occurred_at cannot be in the future."), shown to the resident. Admin views show level, both times and the delay; resident My Reports shows plain-language "Time accuracy". |
+
+### 0.8 Validation, errors and tests
+
+| Item | Status | Current behaviour / gap |
+|---|---|---|
+| §11.2 Case B (same key, different payload → 409) | **Deferred beyond the current MVP — not implemented.** | A repeated key returns 200 with the existing report; 409 only when the key belongs to another resident. |
+| §11.3 error body | Partially implemented | Only unhandled errors use `{"error": {...}}`; other errors use FastAPI's `{"detail": ...}`. |
+| §11.5 correlation failure → Blind Spot | **Deferred beyond the current MVP — not implemented.** | A correlation error rolls back the report submission (500). |
+| §8.4 zero standard deviation guard | **Deferred beyond the current MVP — not implemented.** | |
+| §14 tests | Partially implemented | Pytest unit and integration suites (incl. simulation API, timestamp confidence, report detail/history/reassess) and Node `node --test tests/frontend/offline-sync.test.mjs` (11 tests) for offline sync logic. No property-based or browser tests. |
+
+### 0.9 Features implemented beyond the original specification
+
+Resident portal pages (Overview, Connectivity, Report an Issue, My Reports, Offline Reports, Profile, Settings); admin Settings (auto refresh, interval, panel visibility); shared admin refresh-status line; Overview Community Reports panel; shared mobile navigation (`resident-nav.js`) on admin and resident pages; Home and Back to Overview navigation; Jirani AI on all signed-in pages; `/api/insights/*`, `/api/reports/profile`, `/api/reports/connectivity/summary`, `/api/health`.
 
 ---
 

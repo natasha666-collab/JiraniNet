@@ -3,6 +3,7 @@ const adminToken = sessionStorage.getItem("jiraninet_admin_token");
 const errorElement = document.getElementById("nodesError");
 const refreshButton = document.getElementById("refreshNodes");
 const tableBody = document.getElementById("nodesTableBody");
+let hasLoadedOnce = false;
 
 if (!adminToken) {
     window.location.replace("login.html");
@@ -17,15 +18,21 @@ function updateNodeCount(id, value) {
 }
 
 function formatMetric(value, suffix = "") {
-    return value === null || value === undefined
-        ? "—"
-        : `${value}${suffix}`;
+    if (value === null || value === undefined || !Number.isFinite(Number(value))) {
+        return "—";
+    }
+
+    return `${Number(value).toFixed(1)}${suffix}`;
 }
 
 function formatDate(value) {
-    return value
-        ? new Date(value).toLocaleString()
-        : "No telemetry";
+    if (!value) return "No telemetry";
+
+    const date = new Date(value);
+
+    return Number.isNaN(date.getTime())
+        ? "Unknown date"
+        : date.toLocaleString();
 }
 
 function createCell(row, value) {
@@ -49,7 +56,9 @@ function showNodesError(message) {
     errorElement.hidden = false;
 }
 
-async function loadNodes() {
+// isInitialLoad: true only for the load when the page opens, so it is not
+// reported as a refresh.
+async function loadNodes(isInitialLoad = false) {
     if (!adminToken) return;
 
     errorElement.hidden = true;
@@ -77,6 +86,7 @@ async function loadNodes() {
 
         const data = await response.json();
         const nodes = data.nodes || [];
+        hasLoadedOnce = true;
 
         const onlineNodes = nodes.filter(node => node.is_up === true).length;
         const offlineNodes = nodes.filter(node => node.is_up === false).length;
@@ -93,6 +103,7 @@ async function loadNodes() {
 
             cell.colSpan = 8;
             cell.textContent = "No network nodes found.";
+            window.JiraniAdminStatus?.record(isInitialLoad === true ? "initial" : "manual");
             return;
         }
 
@@ -127,24 +138,26 @@ async function loadNodes() {
             createCell(row, formatDate(node.last_recorded_at));
         });
 
-        const updatedElement = document.getElementById("nodesUpdated");
-
-        if (updatedElement) {
-    updatedElement.textContent =
-        `✓ Data successfully refreshed at ${new Date().toLocaleTimeString()}`;
-    }
+        window.JiraniAdminStatus?.record(isInitialLoad === true ? "initial" : "manual");
 
     } catch (error) {
         console.error("Network nodes loading error:", error);
+
         showNodesError(
-            "Unable to load network nodes. Please try again."
+            hasLoadedOnce
+                ? "Unable to refresh network nodes. Showing previously loaded data."
+                : "Unable to load network nodes. Please try again."
         );
-    } finally {
+    }
+     finally {
         refreshButton.disabled = false;
         refreshButton.textContent = "↻ Refresh Data";
     }
 }
 
-refreshButton.addEventListener("click", loadNodes);
+refreshButton.addEventListener("click", () => loadNodes(false));
 
-loadNodes();
+// Shared refresh status line (js/admin-refresh-status.js)
+window.JiraniAdminStatus?.attach("nodesUpdated");
+
+loadNodes(true);

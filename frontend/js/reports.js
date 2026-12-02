@@ -1,17 +1,9 @@
 document.addEventListener("DOMContentLoaded", () => {
     const token = sessionStorage.getItem("jiraninet_resident_token");
-    const menuToggle = document.getElementById("menuToggle");
-    const sidebar = document.getElementById("sidebar");
+    // Mobile navigation: js/resident-nav.js
 
-    if (menuToggle && sidebar) {
-        menuToggle.addEventListener("click", () => {
-            sidebar.classList.toggle("open");
-        });
-    }
-
+    // Report submission only. Report history is on my-reports.html (my-reports.js).
     const reportForm = document.getElementById("report-form");
-    const reportHistory = document.getElementById("report-history");
-    const reportsList = document.getElementById("reports-list");
     const formFeedback = document.getElementById("form-feedback");
     const submitButton = document.getElementById("submit-report");
 
@@ -36,77 +28,32 @@ document.addEventListener("DOMContentLoaded", () => {
         return false;
     }
 
-    // Load reports belonging to the signed-in resident.
-    async function loadMyReports() {
-        reportsList.textContent = "Loading your reports...";
+    // Turn a failed response into a safe, resident-friendly message.
+    // Only 4xx validation messages are shown; server errors stay generic.
+    function submissionErrorMessage(status, result) {
+        const generic = "Unable to submit your report. Please try again.";
 
-        try {
-            const response = await fetch("/api/reports/mine", {
-                headers: {
-                    "Authorization": `Bearer ${token}`,
-                    "Accept": "application/json"
-                }
-            });
+        if (status < 400 || status >= 500 || !result) return generic;
 
-            if (await handleUnauthorized(response)) return;
+        const detail = result.detail;
 
-            if (!response.ok) {
-                throw new Error("Unable to load your reports.");
-            }
-
-            const data = await response.json();
-
-            const reports = Array.isArray(data)
-                ? data
-                : data.reports || data.items || data.value || [];
-
-            reportsList.replaceChildren();
-
-            if (reports.length === 0) {
-                const emptyMessage = document.createElement("p");
-                emptyMessage.className = "empty-state";
-                emptyMessage.textContent =
-                    "You have not submitted any reports yet.";
-
-                reportsList.appendChild(emptyMessage);
-                return;
-            }
-
-            reports.forEach((report) => {
-                const card = document.createElement("article");
-                card.className = "report-card";
-
-                const heading = document.createElement("h3");
-                heading.textContent =
-                    `Report #${report.id ?? report.report_id} — ${report.zone}`;
-
-                const issue = document.createElement("p");
-                issue.textContent =
-                    `Issue: ${(report.issue_type || "").replaceAll("_", " ")}`;
-
-                const description = document.createElement("p");
-                description.textContent =
-                    report.description || "No description provided.";
-
-                const date = document.createElement("p");
-                date.textContent = `Experienced: ${
-                    report.occurred_at
-                        ? new Date(report.occurred_at).toLocaleString()
-                        : "Not available"
-                }`;
-
-                const status = document.createElement("p");
-                status.textContent =
-                    `Assessment: ${report.outcome || "Awaiting assessment"}`;
-
-                card.append(heading, issue, description, date, status);
-                reportsList.appendChild(card);
-            });
-
-        } catch (error) {
-            console.error("Report history error:", error);
-            reportsList.textContent = error.message;
+        if (typeof detail === "string" && detail.trim()) {
+            return detail.trim().slice(0, 300);
         }
+
+        // FastAPI validation errors: detail = [{ loc, msg, type }, ...]
+        if (Array.isArray(detail)) {
+            const messages = detail
+                .map((item) => (item && typeof item.msg === "string" ? item.msg : ""))
+                .map((msg) => msg.replace(/^Value error,\s*/i, "").trim())
+                .filter(Boolean);
+
+            if (messages.length) {
+                return [...new Set(messages)].join(" ").slice(0, 300);
+            }
+        }
+
+        return generic;
     }
 
     // Submit one connectivity report.
@@ -181,23 +128,21 @@ document.addEventListener("DOMContentLoaded", () => {
             const result = await response.json().catch(() => ({}));
 
             if (!response.ok) {
-                const message = typeof result.detail === "string"
-                    ? result.detail
-                    : "Unable to submit your report. Please try again.";
-
-                throw new Error(message);
+                const failure = new Error(submissionErrorMessage(response.status, result));
+                // 408, 429 and 5xx are temporary: keep the report for retry.
+                failure.temporary =
+                    response.status === 408 || response.status === 429 || response.status >= 500;
+                throw failure;
             }
 
             formFeedback.textContent =
-                "Your connectivity report was submitted successfully.";
+                "Your connectivity report was submitted successfully. You can follow its assessment in My Reports.";
             formFeedback.style.color = "#16a34a";
 
             reportForm.reset();
 
-            await loadMyReports();
-
         } catch (error) {
-            if (!navigator.onLine || error instanceof TypeError) {
+            if (!navigator.onLine || error instanceof TypeError || error.temporary) {
                 try {
                     await window.JiraniNetOfflineDB.saveReport({
                     ...payload,
@@ -227,9 +172,5 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // Load the resident's report history when the page opens.
     reportForm.hidden = false;
-    reportHistory.hidden = false;
-
-    loadMyReports();
 });

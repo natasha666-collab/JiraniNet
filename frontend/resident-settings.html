@@ -20,6 +20,9 @@
 
         
         <nav class="sidebar-nav">
+            <a href="index.html" class="sidebar-link sidebar-home">
+                <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg></span> Home
+            </a>
             <a href="resident-dashboard.html" class="sidebar-link">
                 <span>⌂</span> Overview
             </a>
@@ -32,7 +35,7 @@
                 <span>▤</span> Report an Issue
             </a>
 
-            <a href="reports.html#report-history" class="sidebar-link">
+            <a href="my-reports.html" class="sidebar-link">
                 <span>◷</span> My Reports
             </a>
 
@@ -85,6 +88,9 @@
 
             <div class="welcome-section">
                 <div>
+                    <a href="resident-dashboard.html" class="back-to-overview">
+                        <span aria-hidden="true">←</span> Back to Overview
+                    </a>
                     <p class="eyebrow">PREFERENCES</p>
                     <h1>Resident Settings</h1>
                     <p>
@@ -138,7 +144,7 @@
             </section>
 
             <!-- Offline Preferences -->
-            <section class="dashboard-panel">
+            <section class="dashboard-panel panel-stack">
                 <div class="panel-heading">
                     <div>
                         <h3>OfflineConnect Preferences</h3>
@@ -176,7 +182,7 @@
             </section>
 
             <!-- Account Information -->
-            <section class="dashboard-panel">
+            <section class="dashboard-panel panel-stack">
                 <div class="panel-heading">
                     <div>
                         <h3>Account Information</h3>
@@ -207,7 +213,7 @@
             </section>
 
             <!-- Security -->
-            <section class="dashboard-panel">
+            <section class="dashboard-panel panel-stack">
                 <div class="panel-heading">
                     <div>
                         <h3>Security</h3>
@@ -255,7 +261,10 @@
 
 
     <script src="js/offline-db.js"></script>
-    <script src="js/resident-settings.js"></script>
+    <script src="js/resident-nav.js?v=1"></script>
+    <script src="js/offline-sync.js?v=1"></script>
+    <script src="js/resident-settings.js?v=2"></script>
+    <script src="js/jirani-chat.js?v=2" data-role="resident"></script>
     <script src="js/sw-register.js"></script>
 
 </body>

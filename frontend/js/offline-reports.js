@@ -1,3 +1,6 @@
+// JiraniNet: Offline Reports page (display only).
+// Synchronization itself lives in js/offline-sync.js and runs on every
+// resident page; this page shows the results and offers Sync Now.
 document.addEventListener("DOMContentLoaded", async () => {
     const pendingCount = document.getElementById("pendingCount");
     const syncedCount = document.getElementById("syncedCount");
@@ -6,8 +9,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const syncFeedback = document.getElementById("syncFeedback");
     const reportsList = document.getElementById("offlineReportsList");
     const syncNowButton = document.getElementById("syncNowButton");
-    const menuToggle = document.getElementById("menuToggle");
-    const sidebar = document.getElementById("sidebar");
+    // Mobile navigation: js/resident-nav.js
 
     const residentToken = sessionStorage.getItem("jiraninet_resident_token");
 
@@ -16,11 +18,13 @@ document.addEventListener("DOMContentLoaded", async () => {
         return;
     }
 
-    if (menuToggle && sidebar) {
-        menuToggle.addEventListener("click", () => {
-            sidebar.classList.toggle("open");
-        });
-    }
+    const STATUS_TEXT = {
+        pending: { label: "Pending", note: "Waiting for a connection or the next retry." },
+        syncing: { label: "Syncing", note: "Being sent now." },
+        synced: { label: "Synced", note: "Received by JiraniNet." },
+        failed: { label: "Failed", note: "This report could not be accepted." },
+        auth_required: { label: "Sign-in required", note: "Sign in again, then press Sync Now." }
+    };
 
     function updateConnectionStatus() {
         connectionStatus.textContent = navigator.onLine
@@ -36,50 +40,55 @@ document.addEventListener("DOMContentLoaded", async () => {
             : date.toLocaleString();
     }
 
-    function renderReports(reports) {
-        const pending = reports.filter(report => report.status === "pending");
-        const synced = reports.filter(report => report.status === "synced");
-        const failed = reports.filter(report => report.status === "failed");
+    function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = text;
+        return node;
+    }
 
-        pendingCount.textContent = pending.length;
-        syncedCount.textContent = synced.length;
-        failedCount.textContent = failed.length;
+    function renderReports(reports) {
+        const count = (...statuses) => reports.filter((r) => statuses.includes(r.status)).length;
+
+        pendingCount.textContent = count("pending", "syncing");
+        syncedCount.textContent = count("synced");
+        failedCount.textContent = count("failed", "auth_required");
 
         if (reports.length === 0) {
-            reportsList.innerHTML = `
-                <p class="empty-state">
-                    No offline reports have been saved.
-                </p>
-            `;
+            reportsList.replaceChildren(el("p", "empty-state", "No offline reports have been saved."));
             return;
         }
 
-        reportsList.innerHTML = reports
+        const cards = reports
+            .slice()
             .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
-            .map(report => `
-                <article class="report-card">
-                    <div class="report-card-header">
-                        <strong>${escapeHTML(report.issue_type || "Connectivity issue")}</strong>
-                        <span>${escapeHTML(report.status || "pending")}</span>
-                    </div>
-                    <p>${escapeHTML(report.description || "No description provided.")}</p>
-                    <small>
-                        Zone: ${escapeHTML(report.zone || "Not specified")}
-                        · Saved: ${escapeHTML(formatDate(report.created_at))}
-                    </small>
-                </article>
-            `)
-            .join("");
-    }
+            .map((report) => {
+                const info = STATUS_TEXT[report.status] || STATUS_TEXT.pending;
+                const card = el("article", "report-card");
 
-    function escapeHTML(value) {
-        return String(value).replace(/[&<>"']/g, character => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-        })[character]);
+                const header = el("div", "report-card-header");
+                header.append(
+                    el("strong", "", String(report.issue_type || "Connectivity issue").replaceAll("_", " ")),
+                    el("span", `offline-status status-${report.status || "pending"}`, info.label)
+                );
+
+                const details = el("small", "",
+                    `Zone: ${report.zone || "Not specified"} · Saved: ${formatDate(report.created_at)}` +
+                    (report.synced_at ? ` · Synced: ${formatDate(report.synced_at)}` : "")
+                );
+
+                card.append(
+                    header,
+                    el("p", "", report.description || "No description provided."),
+                    details,
+                    el("p", "offline-status-note",
+                        report.status === "synced" ? info.note : (report.last_error || info.note))
+                );
+
+                return card;
+            });
+
+        reportsList.replaceChildren(...cards);
     }
 
     async function refreshReports() {
@@ -92,103 +101,42 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     }
 
-    async function syncPendingReports() {
-        if (!navigator.onLine) {
-            syncFeedback.textContent = "You are offline. Reconnect before synchronizing.";
-            return;
-        }
+    function describe(summary) {
+        if (!summary) return "";
+        if (summary.reason === "offline") return "You are offline. Reports stay saved and will send when you reconnect.";
+        if (summary.reason === "busy") return "Synchronization is already in progress.";
+        if (summary.reason === "no-token") return "Sign in again to send your saved reports.";
+        if (summary.reason === "error") return "Could not synchronize reports. Please try again.";
+        if (summary.auth) return "Your session has ended. Sign in again, then press Sync Now.";
+        if (!summary.attempted) return "There are no reports waiting to synchronize.";
+        return `Synchronization finished: ${summary.synced} synced, ${summary.pending} will retry, ${summary.failed} failed.`;
+    }
 
-        const token = sessionStorage.getItem("jiraninet_resident_token");
-
-        if (!token) {
-            window.location.href = "resident-login.html";
-            return;
-        }
+    syncNowButton.addEventListener("click", async () => {
+        if (!window.JiraniOfflineSync) return;
 
         syncNowButton.disabled = true;
         syncFeedback.textContent = "Checking saved reports...";
 
         try {
-            const reports = await window.JiraniNetOfflineDB.getAllReports();
-            const pending = reports.filter(report =>
-                report.status === "pending" || report.status === "failed"
-            );
-
-            if (pending.length === 0) {
-                syncFeedback.textContent = "There are no reports waiting to synchronize.";
-                return;
-            }
-
-            let synced = 0;
-            let failed = 0;
-
-            for (const report of pending) {
-                try {
-                    const response = await fetch("/api/reports", {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json",
-                            "Authorization": `Bearer ${token}`
-                        },
-                        body: JSON.stringify({
-                            idempotency_key: report.idempotency_key,
-                            zone: report.zone,
-                            issue_type: report.issue_type,
-                            description: report.description,
-                            occurred_at: report.occurred_at
-                        })
-                    });
-
-                    if (response.status === 401 || response.status === 403) {
-                        sessionStorage.removeItem("jiraninet_resident_token");
-                        window.location.href = "resident-login.html";
-                        return;
-                    }
-
-                    if (!response.ok) {
-                        throw new Error(`Server returned ${response.status}`);
-                    }
-
-                    await window.JiraniNetOfflineDB.updateReport(
-                        report.idempotency_key,
-                        {
-                            status: "synced",
-                            synced_at: new Date().toISOString()
-                        }
-                    );
-
-                    synced++;
-                } catch (error) {
-                    console.error("Report synchronization failed:", error);
-
-                    await window.JiraniNetOfflineDB.updateReport(
-                        report.idempotency_key,
-                        { status: "failed" }
-                    );
-
-                    failed++;
-                }
-            }
-
-            syncFeedback.textContent =
-                `Synchronization complete. ${synced} synced, ${failed} failed.`;
-
-            await refreshReports();
-        } catch (error) {
-            console.error("Synchronization error:", error);
-            syncFeedback.textContent = "Could not synchronize reports. Please try again.";
+            const summary = await window.JiraniOfflineSync.syncPending({ trigger: "manual" });
+            syncFeedback.textContent = describe(summary);
         } finally {
             syncNowButton.disabled = false;
+            await refreshReports();
         }
-    }
-
-    syncNowButton.addEventListener("click", syncPendingReports);
-
-    window.addEventListener("online", () => {
-        updateConnectionStatus();
-        syncPendingReports();
     });
 
+    // Results of automatic runs (page load, reconnect, retry timer).
+    window.addEventListener("jiraninet:offline-sync", async (event) => {
+        if (event.detail && event.detail.trigger !== "manual") {
+            const text = describe(event.detail);
+            if (event.detail.attempted || event.detail.auth) syncFeedback.textContent = text;
+        }
+        await refreshReports();
+    });
+
+    window.addEventListener("online", updateConnectionStatus);
     window.addEventListener("offline", updateConnectionStatus);
 
     updateConnectionStatus();

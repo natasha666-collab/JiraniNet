@@ -19,6 +19,9 @@
         <p class="sidebar-label">MAIN MENU</p>
 
         <nav class="sidebar-nav">
+            <a href="index.html" class="sidebar-link sidebar-home">
+                <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg></span> Home
+            </a>
             <a href="dashboard.html" class="sidebar-link">
                 <span>▦</span> Overview
             </a>
@@ -31,8 +34,11 @@
             <a href="alerts.html" class="sidebar-link">
                 <span>⚑</span> Alerts
             </a>
+            <a href="simulation.html" class="sidebar-link">
+                <span>⚡</span> Simulation
+            </a>
             <a href="admin-reports.html" class="sidebar-link">
-                <span>📋</span> Community Reports
+                <span>▤</span> Community Reports
             </a>
             <a href="ai-insights.html" class="sidebar-link">
                 <span>✧</span> AI Insights
@@ -47,20 +53,34 @@
             <span>Administrator Console</span>
         </div>
     </aside>
+    
+    <button
+    class="menu-toggle"
+    id="menuToggle"
+    type="button"
+    aria-label="Toggle navigation"
+    >
+        ☰
+    </button>
 
-    
-    
     <main class="dashboard-main">
         <section class="dashboard-content">
 
             <div class="welcome-section">
                 <div>
+                    <a href="dashboard.html" class="back-to-overview">
+                        <span aria-hidden="true">←</span> Back to Overview
+                    </a>
                     <p class="eyebrow">ADMINISTRATION</p>
                     <h1>Administrator Settings</h1>
                     <p>
                         Manage your JiraniNet dashboard preferences,
                         alert settings, AI configuration and security.
                     </p>
+                </div>
+
+                <div class="refresh-action-group">
+                    <p class="performance-updated" id="settingsRefreshStatus" aria-live="polite"></p>
                 </div>
             </div>
 
@@ -213,7 +233,10 @@
     </main>
 
 
-    <script src="js/settings.js"></script>
+    <script src="js/resident-nav.js?v=1"></script>
+    <script src="js/admin-refresh-status.js?v=1"></script>
+    <script src="js/settings.js?v=3"></script>
+    <script src="js/jirani-chat.js"></script>
 
 </body>
 </html>

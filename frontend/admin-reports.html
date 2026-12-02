@@ -20,6 +20,9 @@
         <p class="sidebar-label">MAIN MENU</p>
 
         <nav class="sidebar-nav">
+            <a href="index.html" class="sidebar-link sidebar-home">
+                <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg></span> Home
+            </a>
             <a href="dashboard.html" class="sidebar-link">
                 <span>▦</span> Overview
             </a>
@@ -36,6 +39,9 @@
                 <span>⚑</span> Alerts
             </a>
 
+            <a href="simulation.html" class="sidebar-link">
+                <span>⚡</span> Simulation
+            </a>
             <a href="admin-reports.html" class="sidebar-link active">
                 <span>▤</span> Community Reports
             </a>
@@ -85,11 +91,28 @@
 
             <div class="welcome-section">
                 <div>
+                    <a href="dashboard.html" class="back-to-overview">
+                        <span aria-hidden="true">←</span> Back to Overview
+                    </a>
                     <p class="eyebrow">RESIDENT FEEDBACK</p>
                     <h1>Resident Connectivity Reports</h1>
                     <p>
                         Review connectivity issues submitted by residents
                         and compare community feedback with network conditions.
+                    </p>
+                </div>
+
+                <div class="refresh-action-group">
+                    <button
+                        type="button"
+                        class="btn btn-primary"
+                        id="refreshReports"
+                    >
+                        ↻ Refresh Reports
+                    </button>
+
+                    <p class="performance-updated" id="reportsRefreshStatus" aria-live="polite">
+                        Waiting for community reports...
                     </p>
                 </div>
             </div>
@@ -126,14 +149,6 @@
                         <h3>Submitted Reports</h3>
                         <p>Community connectivity feedback</p>
                     </div>
-
-                    <button
-                        type="button"
-                        class="btn btn-primary"
-                        id="refreshReports"
-                    >
-                        Refresh Reports
-                    </button>
                 </div>
 
                 <p id="reportsFeedback" role="status" aria-live="polite">
@@ -157,7 +172,11 @@
 
     </main>
 
-    <script src="js/admin-reports.js"></script>
+    <script src="js/resident-nav.js?v=1"></script>
+    <script src="js/admin-refresh-status.js?v=1"></script>
+    <script src="js/admin-reports-shared.js?v=3"></script>
+    <script src="js/admin-reports.js?v=4"></script>
+    <script src="js/jirani-chat.js"></script>
 
 </body>
 </html>

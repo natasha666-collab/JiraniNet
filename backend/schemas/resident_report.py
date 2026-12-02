@@ -3,9 +3,13 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
 
 from backend.config import VALID_ISSUE_TYPES, VALID_ZONES
+from backend.services.timestamp_confidence import (
+    assess_timestamp_confidence,
+    is_too_far_in_future,
+)
 
 
 class ResidentReportCreate(BaseModel):
@@ -34,6 +38,9 @@ class ResidentReportCreate(BaseModel):
     def validate_occurred_at(cls, value: datetime) -> datetime:
         if value.tzinfo is None or value.utcoffset() is None:
             raise ValueError("occurred_at must include a timezone.")
+        # Reject, never adjust, times later than now (allowing small clock skew).
+        if is_too_far_in_future(value):
+            raise ValueError("occurred_at cannot be in the future.")
         return value
 
     @field_validator("idempotency_key")
@@ -60,6 +67,17 @@ class ResidentReportResponse(BaseModel):
     description: str | None
     occurred_at: datetime
     submitted_at: datetime
+
+    # Derived from occurred_at and submitted_at; independent of correlation.
+    @computed_field
+    @property
+    def timestamp_confidence(self) -> str:
+        return assess_timestamp_confidence(self.occurred_at, self.submitted_at)["level"]
+
+    @computed_field
+    @property
+    def submission_delay_minutes(self) -> float | None:
+        return assess_timestamp_confidence(self.occurred_at, self.submitted_at)["delay_minutes"]
 
 
 class ResidentReportDetail(ResidentReportResponse):

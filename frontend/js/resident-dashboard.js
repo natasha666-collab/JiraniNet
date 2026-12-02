@@ -15,20 +15,12 @@ document.addEventListener("DOMContentLoaded", () => {
         "residentAssessedReports"
     );
 
-    const menuToggle = document.getElementById("menuToggle");
-    const sidebar = document.getElementById("sidebar");
+    // Mobile navigation: js/resident-nav.js
 
     // Protect the resident dashboard.
     if (!residentToken) {
         window.location.replace("resident-login.html");
         return;
-    }
-
-    // Mobile sidebar navigation.
-    if (menuToggle && sidebar) {
-        menuToggle.addEventListener("click", () => {
-            sidebar.classList.toggle("open");
-        });
     }
 
     async function loadResidentDashboard() {

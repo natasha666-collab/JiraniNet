@@ -19,6 +19,9 @@
         <p class="sidebar-label">RESIDENT MENU</p>
 
         <nav class="sidebar-nav">
+            <a href="index.html" class="sidebar-link sidebar-home">
+                <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg></span> Home
+            </a>
             <a href="resident-dashboard.html" class="sidebar-link">
                 <span>⌂</span> Overview
             </a>
@@ -28,7 +31,7 @@
             <a href="reports.html" class="sidebar-link">
                 <span>▤</span> Report an Issue
             </a>
-            <a href="reports.html#report-history" class="sidebar-link">
+            <a href="my-reports.html" class="sidebar-link">
                 <span>◷</span> My Reports
             </a>
             <a href="offline-reports.html" class="sidebar-link active">
@@ -76,6 +79,9 @@
 
             <div class="welcome-section">
                 <div>
+                    <a href="resident-dashboard.html" class="back-to-overview">
+                        <span aria-hidden="true">←</span> Back to Overview
+                    </a>
                     <p class="eyebrow">OFFLINECONNECT</p>
                     <h1>Your Offline Reports</h1>
                     <p>
@@ -159,7 +165,10 @@
     </main>
 
     <script src="js/offline-db.js"></script>
-    <script src="js/offline-reports.js"></script>
+    <script src="js/resident-nav.js?v=1"></script>
+    <script src="js/offline-sync.js?v=1"></script>
+    <script src="js/offline-reports.js?v=3"></script>
+    <script src="js/jirani-chat.js?v=2" data-role="resident"></script>
 
 </body>
 </html>

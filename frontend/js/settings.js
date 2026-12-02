@@ -13,6 +13,9 @@ const DEFAULT_SETTINGS = {
 
 document.addEventListener("DOMContentLoaded", () => {
     loadSettings();
+
+    // Shared refresh status line (js/admin-refresh-status.js)
+    window.JiraniAdminStatus?.attach("settingsRefreshStatus");
     checkAdminSession();
     loadAIConfiguration();
 
@@ -21,14 +24,51 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("logoutButton")
         ?.addEventListener("click", logoutAdmin);
-});
+    const menuToggle = document.getElementById("menuToggle");
+    const sidebar = document.getElementById("sidebar");
+
+    // Mobile sidebar navigation: shared js/resident-nav.js
+    });
+
+// Keep saved preferences valid so the dashboard and this page agree.
+// A missing autoRefresh uses the default; any non-boolean value means off.
+function normalizeSettings(saved) {
+    const source =
+        saved && typeof saved === "object" && !Array.isArray(saved)
+            ? saved
+            : {};
+    const merged = { ...DEFAULT_SETTINGS, ...source };
+
+    ["autoRefresh", "showAlerts", "showReports"].forEach((key) => {
+        if (source[key] !== undefined) {
+            merged[key] = source[key] === true;
+        }
+    });
+
+    if (!["30", "60", "300"].includes(String(merged.refreshInterval))) {
+        merged.refreshInterval = DEFAULT_SETTINGS.refreshInterval;
+    }
+
+    merged.refreshInterval = String(merged.refreshInterval);
+
+    // Disabled time is only meaningful while Auto Refresh is off and valid
+    if (
+        merged.autoRefresh === true ||
+        typeof merged.autoRefreshDisabledAt !== "string" ||
+        Number.isNaN(new Date(merged.autoRefreshDisabledAt).getTime())
+    ) {
+        delete merged.autoRefreshDisabledAt;
+    }
+
+    return merged;
+}
 
 function getSavedSettings() {
     try {
         const saved = localStorage.getItem(SETTINGS_KEY);
 
         return saved
-            ? { ...DEFAULT_SETTINGS, ...JSON.parse(saved) }
+            ? normalizeSettings(JSON.parse(saved))
             : { ...DEFAULT_SETTINGS };
     } catch (error) {
         console.error("Could not read settings:", error);
@@ -53,18 +93,27 @@ function loadSettings() {
 }
 
 function saveSettings() {
-    const settings = {
+    const previous = getSavedSettings();
+
+    let settings = {
         autoRefresh: document.getElementById("autoRefresh").checked,
         refreshInterval: document.getElementById("refreshInterval").value,
         showAlerts: document.getElementById("showAlerts").checked,
         showReports: document.getElementById("showReports").checked
     };
 
+    // Record when Auto Refresh was switched off; keep that time on later saves
+    if (window.JiraniAdminStatus) {
+        settings = window.JiraniAdminStatus.stampAutoRefresh(previous, settings);
+    }
+
     try {
         localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
 
         document.getElementById("settingsMessage").textContent =
             "Preferences saved successfully.";
+
+        window.JiraniAdminStatus?.render();
 
     } catch (error) {
         console.error("Could not save settings:", error);
@@ -106,6 +155,12 @@ async function loadAIConfiguration() {
                 "Authorization": `Bearer ${token}`
             }
         });
+
+        if (response.status === 401 || response.status === 403) {
+            sessionStorage.removeItem("jiraninet_admin_token");
+            window.location.replace("login.html");
+            return;
+        }
 
         if (!response.ok) {
             throw new Error(`Configuration request failed (${response.status}).`);

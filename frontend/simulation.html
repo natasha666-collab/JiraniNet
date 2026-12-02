@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="JiraniNet network simulation control panel.">
+    <title>Network Simulation | JiraniNet</title>
+    <link rel="stylesheet" href="css/style.css?v=7">
+</head>
+
+<body class="dashboard-page">
+
+    <aside class="sidebar" id="sidebar">
+        <a href="/" class="brand sidebar-brand">
+            <span class="brand-mark">J</span>
+            <span>JiraniNet</span>
+        </a>
+
+        <p class="sidebar-label">MAIN MENU</p>
+
+        <nav class="sidebar-nav">
+            <a href="index.html" class="sidebar-link sidebar-home">
+                <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg></span> Home
+            </a>
+            <a href="dashboard.html" class="sidebar-link">
+                <span>▦</span> Overview
+            </a>
+            <a href="performance.html" class="sidebar-link">
+                <span>⌁</span> Performance
+            </a>
+            <a href="nodes.html" class="sidebar-link">
+                <span>◉</span> Network Nodes
+            </a>
+            <a href="alerts.html" class="sidebar-link">
+                <span>⚑</span> Alerts
+            </a>
+            <a href="simulation.html" class="sidebar-link active">
+                <span>⚡</span> Simulation
+            </a>
+            <a href="admin-reports.html" class="sidebar-link">
+                <span>▤</span> Community Reports
+            </a>
+            <a href="ai-insights.html" class="sidebar-link">
+                <span>✧</span> AI Insights
+            </a>
+            <a href="settings.html" class="sidebar-link">
+                <span>⚙</span> Settings
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>JiraniNet NetworkWatch</p>
+            <span>Administrator Console</span>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+            <button
+                class="menu-toggle"
+                id="menuToggle"
+                type="button"
+                aria-label="Toggle navigation"
+            >☰</button>
+
+            <div>
+                <p class="header-label">NETWORKWATCH ADMINISTRATION</p>
+                <h2>Network Simulation</h2>
+            </div>
+
+            <div class="admin-profile">
+                <span class="admin-avatar">A</span>
+                <div>
+                    <strong>Administrator</strong>
+                    <span>Demo account</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="dashboard-content sim-content">
+
+            <div class="welcome-section">
+                <div>
+                    <a href="dashboard.html" class="back-to-overview">
+                        <span aria-hidden="true">←</span> Back to Overview
+                    </a>
+                    <p class="eyebrow">SIMULATION CONTROL</p>
+                    <h1>Network Simulation</h1>
+                    <p>
+                        Control the simulated telemetry that feeds NetworkWatch.
+                        Scenario changes apply from the next simulation cycle.
+                    </p>
+                </div>
+
+                <div class="refresh-action-group">
+                    <button class="btn btn-primary" id="refreshSimulation" type="button">
+                        ↻ Refresh Status
+                    </button>
+                    <p class="performance-updated" id="simulationRefreshStatus" aria-live="polite">
+                        Waiting for simulation status...
+                    </p>
+                </div>
+            </div>
+
+            <div id="simulationError" class="dashboard-error" role="alert" hidden></div>
+
+            <section class="stats-grid" aria-label="Simulation state">
+                <article class="stat-card">
+                    <div class="stat-icon blue">⚡</div>
+                    <p>Simulation Worker</p>
+                    <h2 id="simRunning">—</h2>
+                    <span>Background telemetry generator</span>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon orange">◉</div>
+                    <p>Active Scenario</p>
+                    <h2 id="simScenario">—</h2>
+                    <span>Applied to each new cycle</span>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon green">◷</div>
+                    <p>Cycle Interval</p>
+                    <h2 id="simInterval">—</h2>
+                    <span>Seconds between telemetry records</span>
+                </article>
+            </section>
+
+            <section class="dashboard-panels">
+
+                <article class="dashboard-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Scenarios</h3>
+                            <p>Select the network condition to simulate</p>
+                        </div>
+                        <span class="status-indicator">Admin only</span>
+                    </div>
+
+                    <div class="settings-card" id="scenarioList">
+                        <p>Loading scenarios...</p>
+                    </div>
+
+                    <div class="settings-actions">
+                        <p id="scenarioMessage" role="status" aria-live="polite"></p>
+                        <button type="button" class="btn btn-secondary" id="resetScenario">
+                            Return to Normal
+                        </button>
+                    </div>
+                </article>
+
+                <article class="dashboard-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Simulation Worker</h3>
+                            <p>Start or pause live telemetry generation</p>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <div class="settings-row">
+                            <div>
+                                <h3>Live telemetry</h3>
+                                <p>Stopping keeps all existing data and alerts.</p>
+                            </div>
+                            <span class="settings-status" id="workerBadge">—</span>
+                        </div>
+                        <div class="settings-row">
+                            <div>
+                                <h3>Downtime nodes</h3>
+                                <p>Nodes reported DOWN in the downtime scenario.</p>
+                            </div>
+                            <span class="settings-value" id="downtimeTargets">—</span>
+                        </div>
+                    </div>
+
+                    <div class="settings-actions">
+                        <p id="workerMessage" role="status" aria-live="polite"></p>
+                        <button type="button" class="btn btn-secondary" id="stopSimulation">
+                            Stop
+                        </button>
+                        <button type="button" class="btn btn-primary" id="startSimulation">
+                            Start
+                        </button>
+                    </div>
+                </article>
+
+            </section>
+
+            <footer class="dashboard-footer">
+                <p>JiraniNet NetworkWatch &copy; 2026</p>
+                <p>Community Network Intelligence Platform</p>
+            </footer>
+
+        </section>
+    </main>
+
+    <script src="js/resident-nav.js?v=1"></script>
+    <script src="js/admin-refresh-status.js?v=1"></script>
+    <script src="js/simulation.js?v=2"></script>
+    <script src="js/jirani-chat.js"></script>
+</body>
+</html>

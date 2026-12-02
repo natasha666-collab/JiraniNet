@@ -3,20 +3,11 @@ document.addEventListener("DOMContentLoaded", () => {
         "jiraninet_resident_token"
     );
 
-    const menuToggle = document.getElementById("menuToggle");
-    const sidebar = document.getElementById("sidebar");
-
     // Protect the resident connectivity page.
+    // Mobile navigation: js/resident-nav.js
     if (!residentToken) {
         window.location.replace("resident-login.html");
         return;
-    }
-
-    // Mobile sidebar navigation.
-    if (menuToggle && sidebar) {
-        menuToggle.addEventListener("click", () => {
-            sidebar.classList.toggle("open");
-        });
     }
 });
     const networkStatusElement = document.getElementById("networkStatus");

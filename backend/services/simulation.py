@@ -55,6 +55,11 @@ class NetworkSimulation:
         with self._lock:
             return self._scenario
 
+    @property
+    def is_running(self) -> bool:
+        """Return True while the background simulation thread is alive."""
+        return self._thread is not None and self._thread.is_alive()
+
     def set_scenario(self, scenario: str) -> None:
         """Change the scenario used by future simulation cycles."""
         if scenario not in VALID_SCENARIOS:

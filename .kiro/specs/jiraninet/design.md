@@ -1,10 +1,14 @@
 # JiraniNet — Design Specification
 
-**Version:** 1.1  
-**Date:** 14 November 2026  
-**Author:** Solo developer — Kiroween 2026 Hackathon  
-**Based on:** Requirements Specification v1.1  
-**Status:** Approved — ready for implementation
+**Version:** 1.2
+
+**Date:** 2 December 2026
+
+**Author:** Solo developer — Kiroween 2026 Hackathon
+
+**Based on:** Requirements Specification v1.2
+
+**Status:** MVP implemented — §0 describes the as-built architecture
 
 ---
 
@@ -14,6 +18,138 @@
 |---|---|---|
 | 1.0 | 14 Nov 2026 | Initial design specification |
 | 1.1 | 14 Nov 2026 | Applied approved technical decisions: TD-01 sessionStorage docs; TD-02 mock-first AI provider, configurable model; TD-05 seed-version marker, 5-minute interval (26,208 records); TD-06 CSP nonce/hash approach; Technical Decision Register added |
+| 1.2 | 2 Dec 2026 | Added §0 As-Built Architecture from a code-level audit. §0 supersedes sections 1–15 wherever they differ (single-page app, `/static/` paths, `CorrelationEngine`/`TelemetryManager` classes, `/api/nodes*` and `/api/admin/*` routes, simulation registry and `simulation_state` table, Background Sync, CSP middleware, Chart.js). |
+
+---
+
+## 0. As-Built Architecture (v1.2)
+
+**Precedence:** this section describes the implementation as of 2 December 2026. Sections 1–15 record the original plan. Where they conflict with §0 (for example the single-page app, `/static/` paths, `CorrelationEngine`/`TelemetryManager` classes, `/api/nodes*` and `/api/admin/*` routes, the simulation registry and `simulation_state` table, Background Sync, CSP middleware and Chart.js), **§0 is authoritative** and those planned items are not implemented.
+
+### 0.1 Components
+
+| Layer | Actual implementation |
+|---|---|
+| Frontend | Multi-page static HTML (`frontend/*.html`), one stylesheet (`frontend/css/style.css`), vanilla JS in `frontend/js/`. Served by FastAPI through explicit page routes plus `/css`, `/js`, `/assets` `StaticFiles` mounts and `/sw.js`. |
+| Backend | FastAPI app factory `backend/main.py` (`create_app`), routers under `/api`, global handler for unhandled errors, optional dev middleware adding `Cache-Control: no-cache` to HTML/CSS/JS when `JIRANINET_DEV_NO_CACHE=1`. |
+| Database | SQLite via SQLAlchemy (`backend/database.py`, foreign keys on, WAL). Timestamps stored as ISO-8601 text. |
+| Background work | One `NetworkSimulation` thread (`backend/services/simulation.py`) started and stopped in the lifespan. |
+| AI | `AIService` (`backend/services/ai_service.py`) with providers mock / OpenAI / Gemini (`backend/services/providers/`). |
+
+### 0.2 Backend modules
+
+- **Routers** (`backend/routers/`): `health.py`, `alerts.py`, `dashboard.py`, `insights.py`, `reports.py`, `ai.py`, `simulation.py`.
+- **Services** (`backend/services/`):
+  - `anomaly_detection.py`: `calculate_baseline`, `evaluate_metric`, `evaluate_telemetry_record`.
+  - `alert_manager.py`: `process_alert`.
+  - `report_correlation.py`: `assess_report`, `save_correlation_assessment`.
+  - `simulation.py`: `NetworkSimulation` and `VALID_SCENARIOS`.
+  - `timestamp_confidence.py`.
+  - `resident_identity.py`.
+  - `ai_service.py` and `providers/{base,factory,mock_provider,openai_provider,gemini_provider}.py`.
+- **Models** (`backend/models/`):
+  - `network_node.py`, `telemetry_record.py` (`node_id` → network_nodes)
+  - `alert.py` (`node_id` → network_nodes)
+  - `resident.py`, `resident_report.py` (`resident_id` → residents)
+  - `correlation_record.py` (`report_id` → resident_reports)
+  - `ai_conversation.py` (`user_id`, `role`) and `ai_message.py` (`conversation_id` → ai_conversations)
+  - `seed_meta.py`
+- **Schemas:** `schemas/resident_report.py` (create, response with computed confidence, detail) and `schemas/correlation.py`.
+- **Seeders:** `seed/seeder.py` (13 nodes, 7 days of telemetry, keyed on `seed_meta` version), `resident_seeder.py`, `report_seeder.py`.
+
+### 0.3 API routes (all under `/api`)
+
+| Method | Path | Access | Notes |
+|---|---|---|---|
+| GET | `/health` | Public | |
+| GET | `/dashboard/overview`, `/dashboard/performance`, `/dashboard/nodes` | Admin | |
+| GET | `/alerts`, `/alerts/{id}` | Admin | `status=active\|resolved`; no pagination |
+| GET | `/insights/summary`, `/insights/config` | Admin | Config returns provider and model only |
+| GET | `/simulation/status` | Admin | running, scenario, interval, scenarios, downtime targets |
+| POST | `/simulation/scenario` | Admin | `{"scenario": ...}`; unknown or empty → 422; repeat → `changed:false` |
+| POST | `/simulation/start`, `/simulation/stop` | Admin | Idempotent; serialised by a lock; stop returns 503 if the thread does not stop in time |
+| POST | `/reports` | Resident | 201 new; 200 existing report for a repeated `idempotency_key`; 409 if the key belongs to another resident; 422 validation (incl. future `occurred_at`) |
+| GET | `/reports/mine`, `/reports/profile`, `/reports/connectivity/summary` | Resident | |
+| GET | `/reports` | Admin | All reports |
+| GET | `/reports/{id}`, `/reports/{id}/history` | Admin, or resident for own reports (403 otherwise) | Detail includes latest `outcome` and `rationale`; history oldest first |
+| POST | `/reports/{id}/reassess` | Admin | 200 with the new `reassessment` record |
+| POST | `/ai/chat` | Admin or resident | `{question, conversation_id?}`; 400, 404 (conversation not found for this owner and role), 503 |
+| GET | `/docs`, `/redoc`, `/openapi.json` | Public | |
+
+Report responses include `timestamp_confidence` (`high`/`medium`/`low`/`unknown`) and `submission_delay_minutes`.
+
+### 0.4 Authentication
+
+- **Tokens:** `backend/auth/dependencies.py`. `get_current_role` compares the bearer token with `JIRANINET_ADMIN_TOKEN` or `JIRANINET_RESIDENT_TOKEN` (`hmac.compare_digest`). `require_admin` and `require_resident` return 403 for the wrong role.
+- **Resident identity:** an HMAC of the resident token, mapped to a single "live resident" (`get_or_create_live_resident`). All holders of the demo resident token share one identity.
+- **Browser storage:**
+  - `sessionStorage`: tokens (`jiraninet_admin_token`, `jiraninet_resident_token`) and chat state.
+  - `localStorage`: admin settings (`jiraninet_admin_settings`, `jiraninet_admin_last_auto_refresh`) and resident settings.
+
+### 0.5 Frontend pages and shared scripts
+
+- **Public:** `index.html`, `login.html`, `resident-login.html`.
+- **Admin:**
+  - `dashboard.html` (Overview + Community Reports panel)
+  - `performance.html`, `nodes.html`, `alerts.html`
+  - `simulation.html`
+  - `admin-reports.html`, `report-detail.html`
+  - `ai-insights.html`, `settings.html`
+- **Resident:** `resident-dashboard.html`, `connectivity.html`, `reports.html` (form only), `my-reports.html` (history only), `offline-reports.html`, `resident-profile.html`, `resident-settings.html`.
+- **Shared scripts:**
+  - `resident-nav.js`: mobile sidebar with backdrop, ✕ close, Escape and close-on-link. Used by admin and resident pages despite its name.
+  - `admin-refresh-status.js`: status line and Auto Refresh disabled time.
+  - `admin-reports-shared.js`: report API calls, report cards, outcome and confidence labels.
+  - `jirani-chat.js`: AI widget. Role taken from `data-role`.
+  - `offline-db.js`: IndexedDB wrapper.
+  - `offline-sync.js`: shared synchronization.
+  - `sw-register.js`: service worker registration.
+
+### 0.6 Simulation
+
+`app.state.simulation` points to the single `NetworkSimulation`.
+- **Scenarios:** `normal`, `high_latency_packet_loss` and `node_downtime` (see requirements §0.1).
+- **State:** the scenario is held in memory behind a lock and applies from the next cycle. It is not persisted: a restart returns to `normal` with the worker running.
+
+### 0.7 Correlation, timestamp confidence and reassessment
+
+- **When it runs:** `POST /api/reports` saves the report and runs `save_correlation_assessment(..., "initial")` in the same transaction.
+- **How it decides:** `assess_report` evaluates every zone node for the issue's metrics in `[occurred_at − 15 min, occurred_at]` against a 7-day same-hour baseline. Any sufficient anomaly gives Corroborated (`other` needs two metrics). Evidence with no anomaly gives Unverified. No sufficient evidence gives Blind Spot.
+- **Storage:** results are stored as insert-only `correlation_records` with a JSON `rationale` (summary, metrics, evidence).
+- **Reassessment:** inserts a new `reassessment` record.
+- **Admin detail page:** `report-detail.html` reads `/reports/{id}` and `/reports/{id}/history` and offers Reassess.
+- **Timestamp confidence:** computed on read from `occurred_at` and `submitted_at` (UTC). Thresholds: 15 min (High), 60 min (Medium), above that Low. Occurrence times more than 5 minutes ahead are tolerated as clock skew up to that limit, and rejected at submission beyond it. Confidence never influences correlation.
+
+### 0.8 OfflineConnect and service worker
+
+- **IndexedDB:** database `jiraninet-offline`, store `pending_reports`, keyed by `idempotency_key`, indexes on `status` and `created_at`. Report fields include `status`, `attempts`, `next_retry_at`, `sync_started_at`, `last_error` and `synced_at`. No tokens are stored.
+- **Report form** (`reports.js`): saves to IndexedDB as `pending` when offline, on a network error, or on 408/429/5xx. The original key is kept.
+- **Sync** (`offline-sync.js`, all resident pages):
+  - **Triggers:** page load, `online`, a retry timer, and Sync Now on Offline Reports.
+  - **Concurrency:** one run at a time, using an in-page flag plus `navigator.locks` (`ifAvailable`).
+  - **Outcomes:** 200/201 → `synced`. Network error, 408, 429 or 5xx → `pending` with backoff (30 s × 2^(n−1), max 10 min). 401/403 → `auth_required`, which stops the run and is retried only on page load or Sync Now. Other 4xx → `failed` with the server's message.
+  - **Stale runs:** a report left in `syncing` for more than 2 minutes is retried.
+  - **Deletion:** sync never deletes reports.
+- **Service worker** (`sw.js`, cache `jiraninet-static-v11`):
+  - **Precache:** resident pages and their scripts, including `offline-sync.js`, `resident-nav.js`, `jirani-chat.js` and `offline-db.js`.
+  - **Strategy:** pages cache-first, `/css/` and `/js/` network-first with cache fallback.
+  - **Never handled:** `/api/*` and non-GET requests. There is no Background Sync, push or manifest.
+
+### 0.9 Jirani AI
+
+- **Provider:** chosen per request by `providers/factory.py` from `AI_PROVIDER`. It falls back to mock when the selected key is missing.
+- **Context by role:** admins get node-level alert and telemetry detail. Residents get zone-level context without node names or values.
+- **Resident responses:** `context_references` is blanked.
+- **Conversations:** scoped by owner (`1` for admin, the live resident id for residents) and by role. Admin and resident sessions use separate tokens and separate browser chat state.
+
+### 0.10 Not implemented (deferred beyond the current MVP)
+
+- **Telemetry and reports:** telemetry history endpoint and charts; admin report filters and pagination; side-by-side assessment comparison.
+- **Offline and PWA:** Background Sync; cached FAQ/contact pages; web app manifest and icons.
+- **Security:** CSP and `no-store` headers; per-resident accounts and isolation.
+- **Backend behaviour:** persisted simulation state; the §11.2 payload-conflict 409; the correlation-failure Blind Spot fallback; the zero standard deviation guard.
+- **AI:** historical incident retrieval and an AI history endpoint.
+- **Tests:** property-based and browser tests.
 
 ---
 
@@ -807,7 +943,7 @@ POST /api/reports persists the `ResidentReport` record and enqueues `Correlation
 The engine reads the report's `zone` and `issue_type`. It looks up the symptom-to-metric mapping (§7) to determine which metrics to evaluate.
 
 #### Step 3 — Correlation window
-`window_start = occurred_at − 15 minutes`  
+`window_start = occurred_at − 15 minutes`
 `window_end = occurred_at + 15 minutes`
 
 #### Step 4 — Telemetry retrieval
@@ -1061,7 +1197,7 @@ POST, PUT, PATCH and DELETE never enter the cache logic (FR-OC-003).
 
 ### 9.5 IndexedDB Structure
 
-Database name: `jiraninet-offline`  
+Database name: `jiraninet-offline`
 Object store: `pending_reports`
 
 | Field | Type | Notes |

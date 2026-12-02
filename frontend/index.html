@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="JiraniNet is an AI-assisted community network intelligence platform for monitoring network performance, connectivity and reliability.">
+    <meta name="description" content="JiraniNet is an AI-assisted, offline-first community network platform for monitoring network performance and keeping residents connected to reporting and resources, even when the internet drops.">
 
     <title>JiraniNet | Community Network Intelligence</title>
 
@@ -13,11 +12,13 @@
 
 <body>
 
+    <a class="skip-link" href="#home">Skip to main content</a>
+
     <!-- Navigation -->
     <header class="landing-header">
-        <nav class="landing-nav container">
+        <nav class="landing-nav container" aria-label="Main">
 
-            <a href="index.html" class="brand">
+            <a href="/" class="brand">
                 <span class="brand-icon">J</span>
                 <span>Jirani<span class="brand-highlight">Net</span></span>
             </a>
@@ -56,27 +57,27 @@
                     </h1>
 
                     <p class="hero-description">
-                        JiraniNet helps communities monitor network
-                        performance, identify connectivity problems
-                        and make informed decisions through intelligent
-                        network insights.
+                        JiraniNet helps community network teams spot
+                        connectivity problems early, understand them in
+                        plain language with Jirani AI, and lets residents
+                        report issues even when the internet is down.
                     </p>
 
                     <div class="hero-actions">
                         <a href="login.html" class="btn btn-primary">
-                            Access NetworkWatch
+                            Administrator login
                             <span aria-hidden="true">→</span>
                         </a>
 
-                        <a href="#access" class="btn btn-primary">
-                            Get Started
+                        <a href="resident-login.html" class="btn btn-secondary">
+                            Resident login
                             <span aria-hidden="true">→</span>
                         </a>
                     </div>
 
                     <div class="hero-note">
-                        <span class="status-dot"></span>
-                        Intelligent community network monitoring
+                        <span class="status-dot status-dot-demo" aria-hidden="true"></span>
+                        Works offline · Demo uses simulated network data
                     </div>
 
                 </div>
@@ -92,7 +93,7 @@
                                 <span class="preview-label">
                                     NETWORKWATCH
                                 </span>
-                                <h3>Network Overview</h3>
+                                <p class="preview-title">Network Overview</p>
                             </div>
 
                             <span class="preview-badge">
@@ -103,33 +104,33 @@
                         <div class="preview-stat-grid">
 
                             <div class="preview-stat">
-                                <span>Network Nodes</span>
-                                <strong>Monitoring</strong>
+                                <span>Nodes online</span>
+                                <strong>11 of 12</strong>
                             </div>
 
                             <div class="preview-stat">
-                                <span>Performance</span>
-                                <strong>Analytics</strong>
+                                <span>Average latency</span>
+                                <strong>42 ms</strong>
                             </div>
 
                             <div class="preview-stat">
-                                <span>Connectivity</span>
-                                <strong>Insights</strong>
+                                <span>Packet loss</span>
+                                <strong>0.8%</strong>
                             </div>
 
                             <div class="preview-stat">
-                                <span>Alerts</span>
-                                <strong>Detection</strong>
+                                <span>Active alerts</span>
+                                <strong>3</strong>
                             </div>
 
                         </div>
 
                         <div class="preview-chart">
                             <div class="chart-heading">
-                                <span>Network Intelligence</span>
+                                <span>Latency, last 8 readings</span>
                                 <span class="chart-indicator">
-                                    <span class="status-dot"></span>
-                                    Platform features
+                                    <span class="status-dot status-dot-demo" aria-hidden="true"></span>
+                                    Demo data
                                 </span>
                             </div>
 
@@ -144,10 +145,21 @@
                                 <span style="height: 95%"></span>
                             </div>
 
+                            <ul class="preview-reports" aria-label="Example resident reports">
+                                <li>
+                                    <span>Slow connection reported</span>
+                                    <span class="pill pill-warn">Queued offline</span>
+                                </li>
+                                <li>
+                                    <span>No signal reported</span>
+                                    <span class="pill pill-ok">Synced</span>
+                                </li>
+                            </ul>
+
                         </div>
 
                         <p class="preview-disclaimer">
-                            Illustrative interface preview — not live network data.
+                            Illustrative interface preview. Simulated data, not live network readings.
                         </p>
 
                     </div>
@@ -171,12 +183,12 @@
                     <span class="eyebrow">WHAT JIRANINET OFFERS</span>
 
                     <h2>
-                        Everything you need to understand your network
+                        Monitoring, plain-language answers and offline reporting in one place
                     </h2>
 
                     <p>
-                        Monitor, analyse and respond to network conditions
-                        from one centralised platform.
+                        Built for the people who run a community network and
+                        the neighbours who depend on it.
                     </p>
                 </div>
 
@@ -188,39 +200,41 @@
                             <span aria-hidden="true">◈</span>
                         </div>
 
-                        <h3>Network Monitoring</h3>
+                        <h3>NetworkWatch</h3>
 
                         <p>
-                            Monitor registered network nodes and view
-                            their latest connectivity status.
+                            Track latency, throughput and packet loss for
+                            each node and get alerts when readings cross
+                            a threshold.
                         </p>
                     </article>
 
 
                     <article class="feature-card">
                         <div class="feature-icon icon-purple">
-                            <span aria-hidden="true">⌁</span>
+                            <span aria-hidden="true">✧</span>
                         </div>
 
-                        <h3>Performance Analytics</h3>
+                        <h3>Jirani AI</h3>
 
                         <p>
-                            Understand latency, throughput and packet
-                            loss through network telemetry.
+                            Ask Jirani questions about your network and
+                            get explanations in plain language.
                         </p>
                     </article>
 
 
                     <article class="feature-card">
                         <div class="feature-icon icon-orange">
-                            <span aria-hidden="true">⚑</span>
+                            <span aria-hidden="true">⌁</span>
                         </div>
 
-                        <h3>Anomaly Detection</h3>
+                        <h3>OfflineConnect</h3>
 
                         <p>
-                            Identify unusual network conditions and
-                            keep track of generated alerts.
+                            Open saved community resources without internet.
+                            Reports wait on the device and sync when
+                            connectivity returns.
                         </p>
                     </article>
 
@@ -230,11 +244,13 @@
                             <span aria-hidden="true">▤</span>
                         </div>
 
-                        <h3>Centralised Insights</h3>
+                        <h3>Report correlation</h3>
 
                         <p>
-                            Access network statistics and monitoring
-                            information from one dashboard.
+                            Residents report problems from their own
+                            devices. Each report is compared with network
+                            readings and marked corroborated, unverified
+                            or blind spot.
                         </p>
                     </article>
 
@@ -261,14 +277,17 @@
                 <div class="about-description">
                     <p>
                         JiraniNet is an AI-assisted, offline-first
-                        community network intelligence platform.
+                        community network platform. "Jirani" means
+                        "neighbour" in Swahili, and the idea is a network
+                        that neighbours look after together.
                     </p>
 
                     <p>
-                        Its goal is to make network monitoring more
-                        accessible by helping administrators understand
-                        network health, monitor performance and identify
-                        issues that affect connectivity.
+                        It makes network monitoring more accessible by
+                        helping administrators understand network health
+                        and find the issues that affect connectivity,
+                        while residents stay able to reach resources and
+                        send reports during outages.
                     </p>
                 </div>
 
@@ -277,77 +296,55 @@
         </section>
 
 
-        <!-- Call to Action -->
-        <section class="cta-section">
-            <div class="container cta-content">
-
-                <div>
-                    <span class="eyebrow">NETWORKWATCH</span>
-
-                    <h2>Ready to monitor your network?</h2>
-
+        <!-- Role Selection Section -->
+        <section class="access-section section-padding" id="access">
+            <div class="container">
+                <div class="section-intro">
+                    <span class="eyebrow">GET STARTED</span>
+                    <h2>Choose your access</h2>
                     <p>
-                        Access the administrator dashboard to explore
-                        network statistics, performance and alerts.
+                        Select your role to open JiraniNet.
                     </p>
                 </div>
 
-                <a href="login.html" class="btn btn-light">
-                    Administrator Login
-                    <span aria-hidden="true">→</span>
-                </a>
+                <div class="access-options">
+                    <article class="access-card">
+                        <div class="access-icon" aria-hidden="true">🛡️</div>
+                        <h3>Administrator</h3>
+                        <p>
+                            Monitor node health, review alerts and resident
+                            reports, and read automated network insights.
+                        </p>
+                        <a href="login.html" class="btn btn-primary">
+                            Administrator login
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    </article>
 
+                    <article class="access-card">
+                        <div class="access-icon" aria-hidden="true">🏘️</div>
+                        <h3>Resident</h3>
+                        <p>
+                            Submit network reports, even when you're offline,
+                            and see the reports you've sent.
+                        </p>
+                        <a href="resident-login.html" class="btn btn-primary">
+                            Resident login
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    </article>
+                </div>
             </div>
         </section>
 
     </main>
 
 
-        <!-- Role Selection Section -->
-    <section class="access-section section-padding" id="access">
-        <div class="container">
-            <div class="section-header">
-                <span class="section-tag">GET STARTED</span>
-                <h2>Choose Your Access</h2>
-                <p>
-                    Select your role to access the JiraniNet platform.
-                </p>
-            </div>
-
-            <div class="access-options">
-                <article class="access-card">
-                    <div class="access-icon">🛡️</div>
-                    <h3>Administrator</h3>
-                    <p>
-                        Monitor network performance, manage network nodes,
-                        review community reports and access network insights.
-                    </p>
-                    <a href="login.html" class="btn btn-primary">
-                        Administrator Login
-                        <span aria-hidden="true">→</span>
-                    </a>
-                </article>
-
-                <article class="access-card">
-                    <div class="access-icon">🏘️</div>
-                    <h3>Resident</h3>
-                    <p>
-                        Check connectivity information, report network issues
-                        and track the progress of your submitted reports.
-                    </p>
-                    <a href="resident-login.html" class="btn btn-primary">
-                        Resident Login
-                        <span aria-hidden="true">→</span>
-                    </a>
-                </article>
-            </div>
-        </div>
-    </section>
     <!-- Footer -->
     <footer class="landing-footer">
         <div class="container footer-content">
 
-            <a href="index.html" class="brand footer-brand">
+            <a href="/" class="brand footer-brand">
                 <span class="brand-icon">J</span>
                 <span>Jirani<span class="brand-highlight">Net</span></span>
             </a>
@@ -357,7 +354,8 @@
             </p>
 
             <p>
-                &copy; 2026 JiraniNet. All rights reserved.
+                Built with <span class="footer-kiro">Kiro</span> for Kiroween 2026
+                &middot; &copy; 2026 JiraniNet
             </p>
 
         </div>

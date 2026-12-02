@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="JiraniNet community report details and assessment history.">
+    <title>Report Details | JiraniNet</title>
+    <link rel="stylesheet" href="css/style.css?v=8">
+</head>
+
+<body class="dashboard-page">
+
+    <aside class="sidebar" id="sidebar">
+        <a href="/" class="brand sidebar-brand">
+            <span class="brand-mark">J</span>
+            <span>JiraniNet</span>
+        </a>
+
+        <p class="sidebar-label">MAIN MENU</p>
+
+        <nav class="sidebar-nav">
+            <a href="index.html" class="sidebar-link sidebar-home">
+                <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg></span> Home
+            </a>
+            <a href="dashboard.html" class="sidebar-link">
+                <span>▦</span> Overview
+            </a>
+            <a href="performance.html" class="sidebar-link">
+                <span>⌁</span> Performance
+            </a>
+            <a href="nodes.html" class="sidebar-link">
+                <span>◉</span> Network Nodes
+            </a>
+            <a href="alerts.html" class="sidebar-link">
+                <span>⚑</span> Alerts
+            </a>
+            <a href="simulation.html" class="sidebar-link">
+                <span>⚡</span> Simulation
+            </a>
+            <a href="admin-reports.html" class="sidebar-link active">
+                <span>▤</span> Community Reports
+            </a>
+            <a href="ai-insights.html" class="sidebar-link">
+                <span>✧</span> AI Insights
+            </a>
+            <a href="settings.html" class="sidebar-link">
+                <span>⚙</span> Settings
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>JiraniNet NetworkWatch</p>
+            <span>Administrator Console</span>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+            <button
+                class="menu-toggle"
+                id="menuToggle"
+                type="button"
+                aria-label="Toggle navigation"
+            >☰</button>
+
+            <div>
+                <p class="header-label">COMMUNITY INTELLIGENCE</p>
+                <h2 id="reportHeaderTitle">Report Details</h2>
+            </div>
+
+            <div class="admin-profile">
+                <span class="admin-avatar">A</span>
+                <div>
+                    <strong>Administrator</strong>
+                    <span>NetworkWatch Console</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="dashboard-content report-detail-content">
+
+            <div class="welcome-section">
+                <div>
+                    <a href="admin-reports.html" class="back-to-overview">
+                        <span aria-hidden="true">←</span> Back to Community Reports
+                    </a>
+                    <p class="eyebrow">RESIDENT FEEDBACK</p>
+                    <h1 id="reportTitle">Report Details</h1>
+                    <p>
+                        Reassessment re-runs the telemetry correlation for this report's
+                        original incident window using the latest telemetry and a fresh
+                        baseline. Earlier assessments are kept.
+                    </p>
+                </div>
+
+                <div class="refresh-action-group">
+                    <button class="btn btn-primary" id="reassessButton" type="button">
+                        ↻ Reassess Report
+                    </button>
+                    <p class="performance-updated" id="reportRefreshStatus" aria-live="polite">
+                        Loading report...
+                    </p>
+                </div>
+            </div>
+
+            <p id="reassessMessage" class="report-detail-message" role="status" aria-live="polite"></p>
+
+            <div id="reportError" class="dashboard-error" role="alert" hidden></div>
+
+            <section class="dashboard-panels">
+
+                <article class="dashboard-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Report Details</h3>
+                            <p>Submitted by a resident</p>
+                        </div>
+                        <span class="status-indicator">Admin view</span>
+                    </div>
+
+                    <div class="settings-card" id="reportDetails">
+                        <p>Loading report details...</p>
+                    </div>
+                </article>
+
+                <article class="dashboard-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Resident Description</h3>
+                            <p>As written by the resident</p>
+                        </div>
+                    </div>
+
+                    <p class="report-detail-description" id="reportDescription">Loading...</p>
+                </article>
+
+            </section>
+
+            <section class="dashboard-panel panel-stack">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Assessment History</h3>
+                        <p>Oldest first. The latest assessment is marked.</p>
+                    </div>
+                    <span class="status-indicator" id="historyCount">—</span>
+                </div>
+
+                <div class="history-list" id="assessmentHistory">
+                    <p>Loading assessment history...</p>
+                </div>
+            </section>
+
+            <footer class="dashboard-footer">
+                <p>JiraniNet NetworkWatch &copy; 2026</p>
+                <p>Community Network Intelligence Platform</p>
+            </footer>
+
+        </section>
+    </main>
+
+    <script src="js/resident-nav.js?v=1"></script>
+    <script src="js/admin-refresh-status.js?v=1"></script>
+    <script src="js/admin-reports-shared.js?v=3"></script>
+    <script src="js/report-detail.js?v=1"></script>
+    <script src="js/jirani-chat.js"></script>
+</body>
+</html>

@@ -22,6 +22,7 @@ during Uvicorn's development-mode reload.
 """
 
 import logging
+import os
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator
 from pathlib import Path
@@ -44,6 +45,7 @@ from backend.routers import reports
 from backend.services.simulation import NetworkSimulation
 from backend.routers import ai
 from backend.routers import insights
+from backend.routers import simulation as simulation_router
 
 
 logging.basicConfig(
@@ -53,6 +55,13 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 simulation_service = NetworkSimulation()
+
+# Development only: set JIRANINET_DEV_NO_CACHE=1 in .env so the browser
+# revalidates HTML, CSS and JavaScript on every load (ETag gives a cheap 304
+# when nothing changed). Off by default, so production caching is unchanged.
+DEV_NO_CACHE = os.getenv("JIRANINET_DEV_NO_CACHE", "").strip().lower() in {
+    "1", "true", "yes",
+}
 
 
 # ── Lifespan ──────────────────────────────────────────────────────────────────
@@ -108,6 +117,23 @@ def create_app() -> FastAPI:
         openapi_url="/api/openapi.json",
     )
 
+    # Single shared simulation instance used by the admin control API.
+    app.state.simulation = simulation_service
+
+    # ── Development: no stale frontend files ──────────────────────────────────
+    if DEV_NO_CACHE:
+        logger.info("JIRANINET_DEV_NO_CACHE is on: frontend files sent with Cache-Control: no-cache")
+
+        @app.middleware("http")
+        async def dev_no_cache_frontend(request: Request, call_next):
+            response = await call_next(request)
+            path = request.url.path
+            if not path.startswith("/api/") and (
+                path == "/" or path.endswith((".html", ".css", ".js"))
+            ):
+                response.headers["Cache-Control"] = "no-cache"
+            return response
+
         # ── Frontend static files ──────────────────────────────────────────────
     app.mount(
         "/css",
@@ -128,6 +154,10 @@ def create_app() -> FastAPI:
     @app.get("/", include_in_schema=False)
     async def home_page():
         return FileResponse(FRONTEND_DIR / "index.html") 
+    @app.get("/index.html", include_in_schema=False)
+    async def index_page():
+        # Sidebar "Home" links point here.
+        return FileResponse(FRONTEND_DIR / "index.html")
     @app.get("/login.html", include_in_schema=False)
     async def login_page():
         return FileResponse(FRONTEND_DIR / "login.html") 
@@ -143,6 +173,9 @@ def create_app() -> FastAPI:
     @app.get("/reports.html", include_in_schema=False)
     async def reports_page():
         return FileResponse(FRONTEND_DIR / "reports.html")    
+    @app.get("/my-reports.html", include_in_schema=False)
+    async def my_reports_page():
+        return FileResponse(FRONTEND_DIR / "my-reports.html")
     @app.get("/offline-reports.html", include_in_schema=False)
     async def offline_reports_page():
         return FileResponse(FRONTEND_DIR / "offline-reports.html")
@@ -173,6 +206,12 @@ def create_app() -> FastAPI:
     @app.get("/ai-insights.html", include_in_schema=False)
     async def ai_insights_page():
         return FileResponse(FRONTEND_DIR / "ai-insights.html")
+    @app.get("/report-detail.html", include_in_schema=False)
+    async def report_detail_page():
+        return FileResponse(FRONTEND_DIR / "report-detail.html")
+    @app.get("/simulation.html", include_in_schema=False)
+    async def simulation_page():
+        return FileResponse(FRONTEND_DIR / "simulation.html")
     @app.get("/settings.html", include_in_schema=False)
     async def settings_page():
         return FileResponse(FRONTEND_DIR / "settings.html")      
@@ -205,6 +244,7 @@ def create_app() -> FastAPI:
     # Milestone 4+: ai router
     app.include_router(ai.router, prefix="/api")
     app.include_router(insights.router, prefix="/api")
+    app.include_router(simulation_router.router, prefix="/api")
 
     return app
 

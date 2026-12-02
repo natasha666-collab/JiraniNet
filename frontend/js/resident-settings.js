@@ -125,12 +125,5 @@ document.addEventListener("DOMContentLoaded", () => {
     loadPreferences();
     loadResidentAccount();
 
-    const menuToggle = document.getElementById("menuToggle");
-    const sidebar = document.getElementById("sidebar");
-
-    if (menuToggle && sidebar) {
-        menuToggle.addEventListener("click", () => {
-            sidebar.classList.toggle("active");
-        });
-    }
+    // Mobile navigation: js/resident-nav.js
 });

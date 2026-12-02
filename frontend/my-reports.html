@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f172a">
+    <title>My Reports | JiraniNet</title>
+
+    <link rel="stylesheet" href="/css/style.css?v=5">
+</head>
+
+<body>
+    <aside class="sidebar" id="sidebar">
+        <a href="/" class="brand sidebar-brand">
+            <span class="brand-mark">J</span>
+            <span>JiraniNet</span>
+        </a>
+
+        <p class="sidebar-label">RESIDENT MENU</p>
+
+        <nav class="sidebar-nav">
+            <a href="index.html" class="sidebar-link sidebar-home">
+                <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg></span> Home
+            </a>
+            <a href="resident-dashboard.html" class="sidebar-link">
+                <span>⌂</span> Overview
+            </a>
+
+            <a href="connectivity.html" class="sidebar-link">
+                <span>◉</span> Connectivity
+            </a>
+
+            <a href="reports.html" class="sidebar-link">
+                <span>▤</span> Report an Issue
+            </a>
+
+            <a href="my-reports.html" class="sidebar-link active">
+                <span>◷</span> My Reports
+            </a>
+
+            <a href="offline-reports.html" class="sidebar-link">
+                <span>⇅</span> Offline Reports
+            </a>
+
+            <a href="resident-profile.html" class="sidebar-link">
+                <span>♙</span> Profile
+            </a>
+
+            <a href="resident-settings.html" class="sidebar-link">
+                <span>⚙</span> Settings
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>JiraniNet NetworkWatch</p>
+            <span>Resident Portal</span>
+        </div>
+    </aside>
+
+    <div class="app-container">
+
+        <header class="page-header">
+            <button
+                class="menu-toggle"
+                id="menuToggle"
+                type="button"
+                aria-label="Toggle navigation"
+            >
+                ☰
+            </button>
+            <div>
+                <h1>My Reports</h1>
+                <p>Connectivity reports you have submitted and their assessment</p>
+            </div>
+
+            <a href="resident-dashboard.html" class="back-link back-to-overview">
+                <span aria-hidden="true">←</span> Back to Overview
+            </a>
+        </header>
+
+        <main class="reports-container reports-container-single">
+
+            <!-- Report history -->
+            <section class="report-section" id="report-history">
+                <div class="section-heading">
+                    <h2>Submitted Reports</h2>
+                    <p>View your previously submitted connectivity reports.</p>
+                </div>
+
+                <div id="reports-list">
+                    <p class="empty-state">
+                        Your submitted reports will appear here.
+                    </p>
+                </div>
+
+                <p class="my-reports-action">
+                    <a href="reports.html" class="panel-link">
+                        Report a new connectivity issue →
+                    </a>
+                </p>
+            </section>
+
+        </main>
+
+    </div>
+<script src="js/offline-db.js"></script>
+<script src="js/resident-nav.js?v=1"></script>
+<script src="js/offline-sync.js?v=1"></script>
+<script src="js/my-reports.js?v=3"></script>
+<script src="js/jirani-chat.js?v=2" data-role="resident"></script>
+</body>
+</html>

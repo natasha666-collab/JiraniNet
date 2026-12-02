@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="JiraniNet administrator network monitoring dashboard.">
     <title>Network Overview | JiraniNet</title>
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=2">
 </head>
 
 <body class="dashboard-page">
@@ -19,6 +19,9 @@
         <p class="sidebar-label">MAIN MENU</p>
 
         <nav class="sidebar-nav">
+            <a href="index.html" class="sidebar-link sidebar-home">
+                <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg></span> Home
+            </a>
             <a href="dashboard.html" class="sidebar-link active">
                 <span>▦</span> Overview
             </a>
@@ -31,8 +34,11 @@
             <a href="alerts.html" class="sidebar-link">
                 <span>⚑</span> Alerts
             </a>
+            <a href="simulation.html" class="sidebar-link">
+                <span>⚡</span> Simulation
+            </a>
             <a href="admin-reports.html" class="sidebar-link">
-                <span>📋</span> Community Reports
+                <span>▤</span> Community Reports
             </a>
             <a href="ai-insights.html" class="sidebar-link">
                 <span>✧</span> AI Insights
@@ -192,6 +198,31 @@
 
             </section>
 
+            <section class="dashboard-panel overview-reports-panel" aria-labelledby="overviewReportsTitle">
+                <div class="panel-heading">
+                    <div>
+                        <h3 id="overviewReportsTitle">Community Reports</h3>
+                        <p>Five most recent resident reports</p>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="btn btn-primary"
+                        id="refreshOverviewReports"
+                    >
+                        ↻ Refresh Reports
+                    </button>
+                </div>
+
+                <p id="overviewReportsFeedback" role="status" aria-live="polite">
+                    Loading community reports...
+                </p>
+
+                <div id="overviewReportsList"></div>
+
+                <a href="admin-reports.html" class="panel-link">View all community reports →</a>
+            </section>
+
             <footer class="dashboard-footer">
                 <p>JiraniNet NetworkWatch &copy; 2026</p>
                 <p>Community Network Intelligence Platform</p>
@@ -200,7 +231,10 @@
         </section>
     </main>
 
-    <script src="js/dashboard.js"></script>
-
+    <script src="js/resident-nav.js?v=1"></script>
+    <script src="js/admin-refresh-status.js?v=1"></script>
+    <script src="js/admin-reports-shared.js?v=3"></script>
+    <script src="js/dashboard.js?v=4"></script>
+    <script src="js/jirani-chat.js"></script>
 </body>
 </html>

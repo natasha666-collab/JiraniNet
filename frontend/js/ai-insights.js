@@ -1,17 +1,20 @@
 /**
- * JiraniNet — AI Insights
- * Loads real dashboard statistics and generates AI-powered insights.
+ * JiraniNet — Network Insights
+ * Loads real dashboard statistics and generates rule-based network analysis.
+ * Jirani AI is provided separately through the chat interface.
  */
-
 const API_BASE = "/api";
 
 document.addEventListener("DOMContentLoaded", () => {
-    loadInsights();
+    // Shared refresh status line (js/admin-refresh-status.js)
+    window.JiraniAdminStatus?.attach("insightsRefreshStatus");
+
+    loadInsights(true);
 
     const refreshButton = document.getElementById("refreshInsights");
 
     if (refreshButton) {
-        refreshButton.addEventListener("click", loadInsights);
+        refreshButton.addEventListener("click", () => loadInsights(false));
     }
 });
 
@@ -30,7 +33,9 @@ async function apiRequest(endpoint) {
     });
 
     if (response.status === 401 || response.status === 403) {
-        throw new Error("Your administrator session has expired. Please log in again.");
+        sessionStorage.removeItem("jiraninet_admin_token");
+        window.location.replace("login.html");
+        throw new Error("Administrator session expired. Redirecting to login.");
     }
 
     if (!response.ok) {
@@ -40,12 +45,27 @@ async function apiRequest(endpoint) {
     return response.json();
 }
 
-async function loadInsights() {
+// isInitialLoad: true only for the load when the page opens
+async function loadInsights(isInitialLoad = false) {
     const refreshStatus = document.getElementById("insightsRefreshStatus");
     const errorElement = document.getElementById("insightsError");
+    const refreshButton = document.getElementById("refreshInsights");
 
-    if (refreshStatus) refreshStatus.textContent = "Refreshing insights...";
-    if (errorElement) errorElement.textContent = "";
+    if (refreshButton) {
+        refreshButton.disabled = true;
+        refreshButton.textContent = "Refreshing...";
+    }
+
+    if (refreshStatus) {
+        refreshStatus.textContent = isInitialLoad === true
+            ? "Loading insights..."
+            : "Refreshing insights...";
+    }
+
+    if (errorElement) {
+        errorElement.textContent = "";
+        errorElement.hidden = true;
+    }
 
     try {
         const [summary, overview, performance] = await Promise.all([
@@ -60,22 +80,25 @@ async function loadInsights() {
         updateZoneInsights(summary);
         updateRecommendations(summary, overview, performance);
 
-        if (refreshStatus) {
-            refreshStatus.textContent =
-                `Last updated: ${new Date().toLocaleTimeString()}`;
-        }
-    } catch (error) {
+        window.JiraniAdminStatus?.record(isInitialLoad === true ? "initial" : "manual");
+        } catch (error) {
         console.error("AI Insights loading failed:", error);
 
-        if (errorElement) {
-            errorElement.textContent = error.message;
-        }
+            if (errorElement) {
+                errorElement.textContent = error.message;
+                errorElement.hidden = false;
+            }
 
-        if (refreshStatus) {
-            refreshStatus.textContent = "Unable to refresh insights.";
+            if (refreshStatus) {
+                refreshStatus.textContent = "Unable to refresh insights.";
+            }
+        } finally {
+            if (refreshButton) {
+                refreshButton.disabled = false;
+                refreshButton.textContent = "↻ Refresh Insights";
+            }
         }
     }
-}
 
 function setText(id, value) {
     const element = document.getElementById(id);
