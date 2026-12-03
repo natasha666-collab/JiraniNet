@@ -13,8 +13,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "migrate_sqlite_to_postgres.py"
 
-DIRECT = "postgresql://user:s3cretpw@ep-sample-endpoint-123456.eu-central-1.aws.neon.tech/proddb?sslmode=require"
-POOLED = "postgresql://user:s3cretpw@ep-sample-endpoint-123456-pooler.eu-central-1.aws.neon.tech/proddb?sslmode=require"
+DIRECT = "postgresql://user:not-a-real-password@ep-sample-endpoint-123456.eu-central-1.aws.neon.tech/proddb?sslmode=require"
+POOLED = "postgresql://user:not-a-real-password@ep-sample-endpoint-123456-pooler.eu-central-1.aws.neon.tech/proddb?sslmode=require"
 
 
 @pytest.fixture(scope="module")
@@ -111,7 +111,7 @@ def test_direct_target_is_accepted_and_masked(mig, monkeypatch):
 
 
 def test_error_messages_never_contain_the_url(mig, monkeypatch):
-    monkeypatch.setenv("TARGET_DATABASE_URL", "postgresql://user:s3cretpw@/nohost")
+    monkeypatch.setenv("TARGET_DATABASE_URL", "postgresql://user:not-a-real-password@/nohost")
     with pytest.raises(SystemExit) as exc:
         mig.target_url()
     assert "s3cretpw" not in str(exc.value)
