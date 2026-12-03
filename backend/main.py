@@ -145,11 +145,16 @@ def create_app() -> FastAPI:
         StaticFiles(directory=str(FRONTEND_DIR / "js")),
         name="frontend-js",
     )
-    app.mount(
-        "/assets",
-        StaticFiles(directory=str(FRONTEND_DIR / "assets")),
-        name="frontend-assets",
-    )
+    # frontend/assets is optional. Git does not track empty directories, so a
+    # fresh clone (e.g. on Render) may not have it; StaticFiles would raise at
+    # startup. Mount it only when it exists.
+    assets_dir = FRONTEND_DIR / "assets"
+    if assets_dir.is_dir():
+        app.mount(
+            "/assets",
+            StaticFiles(directory=str(assets_dir)),
+            name="frontend-assets",
+        )
 
     @app.get("/", include_in_schema=False)
     async def home_page():
