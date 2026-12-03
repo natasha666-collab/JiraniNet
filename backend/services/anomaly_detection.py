@@ -22,6 +22,13 @@ ANOMALY = "ANOMALY"
 NORMAL = "NORMAL"
 INSUFFICIENT_DATA = "INSUFFICIENT_DATA"
 
+# Numeric representation of the "uptime" metric. Alert.current_value and
+# Alert.threshold are Float columns (DOUBLE PRECISION on PostgreSQL), so the
+# uptime metric reports 1.0 for UP and 0.0 for DOWN instead of a Boolean.
+# The threshold is the expected value (UP). Telemetry is_up stays Boolean.
+UPTIME_UP = 1.0
+UPTIME_DOWN = 0.0
+
 
 def evaluate_metric(
     metric: str,
@@ -43,8 +50,8 @@ def evaluate_metric(
             return {
                 "status": ANOMALY,
                 "metric": metric,
-                "current_value": False,
-                "threshold": True,
+                "current_value": UPTIME_DOWN,
+                "threshold": UPTIME_UP,
                 "reason": "Network node is DOWN.",
                 "baseline_samples": sample_count,
             }
@@ -52,8 +59,8 @@ def evaluate_metric(
         return {
             "status": NORMAL,
             "metric": metric,
-            "current_value": True,
-            "threshold": True,
+            "current_value": UPTIME_UP,
+            "threshold": UPTIME_UP,
             "reason": "Network node is UP.",
             "baseline_samples": sample_count,
         }

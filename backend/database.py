@@ -20,25 +20,64 @@ from typing import Generator
 from backend.config import DATABASE_URL
 
 
+# ── URL handling ──────────────────────────────────────────────────────────────
+def normalize_database_url(url: str) -> str:
+    """Return a SQLAlchemy URL, using Psycopg 3 for PostgreSQL.
+
+    Neon, Render and others issue ``postgres://`` or ``postgresql://`` URLs.
+    SQLAlchemy 2 rejects ``postgres://`` and would pick psycopg2 for a bare
+    ``postgresql://``, so both are rewritten to ``postgresql+psycopg://``.
+    SQLite and URLs that already name a driver are returned unchanged.
+    """
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url[len("postgres://"):]
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url[len("postgresql://"):]
+    return url
+
+
+def is_sqlite_url(url: str) -> bool:
+    return url.startswith("sqlite")
+
+
+def build_engine(url: str):
+    """Create an engine with dialect-appropriate settings."""
+    url = normalize_database_url(url)
+
+    if is_sqlite_url(url):
+        new_engine = create_engine(
+            url,
+            connect_args={"check_same_thread": False},
+            echo=False,      # Set True during development to log SQL statements
+        )
+
+        @event.listens_for(new_engine, "connect")
+        def _set_sqlite_pragmas(dbapi_connection, connection_record) -> None:
+            """Enable foreign keys and WAL mode for every new SQLite connection."""
+            cursor = dbapi_connection.cursor()
+            cursor.execute("PRAGMA foreign_keys = ON")
+            cursor.execute("PRAGMA journal_mode = WAL")
+            cursor.close()
+
+        return new_engine
+
+    # PostgreSQL (e.g. Neon): managed servers drop idle connections, so check
+    # connections before use and recycle them. One process runs one simulation
+    # thread plus request handlers, so a small pool is enough.
+    return create_engine(
+        url,
+        pool_pre_ping=True,
+        pool_recycle=300,
+        pool_size=5,
+        max_overflow=5,
+        pool_timeout=30,
+        echo=False,
+    )
+
+
 # ── Engine ────────────────────────────────────────────────────────────────────
-connect_args: dict = {}
-if DATABASE_URL.startswith("sqlite"):
-    connect_args["check_same_thread"] = False
-
-engine = create_engine(
-    DATABASE_URL,
-    connect_args=connect_args,
-    echo=False,          # Set True during development to log SQL statements
-)
-
-
-@event.listens_for(engine, "connect")
-def _set_sqlite_pragmas(dbapi_connection, connection_record) -> None:
-    """Enable foreign key enforcement and WAL mode for every new SQLite connection."""
-    cursor = dbapi_connection.cursor()
-    cursor.execute("PRAGMA foreign_keys = ON")
-    cursor.execute("PRAGMA journal_mode = WAL")
-    cursor.close()
+engine = build_engine(DATABASE_URL)
+IS_SQLITE = is_sqlite_url(normalize_database_url(DATABASE_URL))
 
 
 # ── Session factory ───────────────────────────────────────────────────────────
@@ -75,9 +114,12 @@ def get_db() -> Generator[Session, None, None]:
 
 def init_db() -> None:
     """
-    Create all tables that are registered on the Base metadata.
-    Safe to call multiple times.
+    SQLite: create all tables registered on the Base metadata (safe to repeat).
+
+    PostgreSQL: the schema is managed only by Alembic
+    (``alembic upgrade head``), never by create_all, so this does nothing.
     """
     import backend.models  # noqa: F401
 
-    Base.metadata.create_all(bind=engine)
+    if IS_SQLITE:
+        Base.metadata.create_all(bind=engine)

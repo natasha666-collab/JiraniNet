@@ -41,3 +41,18 @@ Thumbs.db
 
 # ── Logs ─────────────────────────────────────────────────────────────────────
 *.log
+
+# ── Neon CLI / Node tooling ──────────────────────────────────────────────────
+# .neon holds the local project link; env files pulled by `neon env pull`
+# contain the database URL and must never be committed.
+.neon
+.env.*
+!.env.example
+node_modules/
+# Optional Neon CLI scaffolding (branch policy); not used by the Python app.
+neon.ts
+package.json
+package-lock.json
+
+# ── SQLite-to-PostgreSQL migration utility state ─────────────────────────────
+migration_backups/

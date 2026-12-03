@@ -6,7 +6,11 @@ from backend.services.anomaly_detection import (
     ANOMALY,
     NORMAL,
     INSUFFICIENT_DATA,
+    UPTIME_DOWN,
+    UPTIME_UP,
 )
+from backend.models.alert import Alert
+from backend.services.alert_manager import process_alert
 
 
 def test_high_latency_is_anomaly():
@@ -70,6 +74,28 @@ def test_node_down_is_anomaly():
     )
 
     assert result["status"] == ANOMALY
+
+
+@pytest.mark.parametrize("is_up, status, expected_value", [
+    (False, ANOMALY, UPTIME_DOWN),
+    (True, NORMAL, UPTIME_UP),
+])
+def test_uptime_values_are_numeric_not_boolean(is_up, status, expected_value):
+    """Alert value columns are Float (DOUBLE PRECISION on PostgreSQL)."""
+    result = evaluate_metric(
+        metric="uptime",
+        current_value=None,
+        baseline_mean=None,
+        baseline_std=None,
+        sample_count=0,
+        is_up=is_up,
+    )
+
+    assert result["status"] == status
+    for key in ("current_value", "threshold"):
+        assert type(result[key]) is float, f"{key} must be float, got {type(result[key])}"
+    assert result["current_value"] == expected_value
+    assert result["threshold"] == UPTIME_UP
 
 
 def test_insufficient_baseline_samples():
@@ -225,3 +251,36 @@ def test_evaluate_live_record_detects_node_downtime(db_session):
     assert result["metrics"]["latency_ms"]["status"] == INSUFFICIENT_DATA
     assert result["metrics"]["packet_loss_pct"]["status"] == INSUFFICIENT_DATA
     assert result["metrics"]["throughput_mbps"]["status"] == INSUFFICIENT_DATA
+
+
+def test_downtime_creates_numeric_uptime_alert(db_session):
+    """DOWN record -> uptime alert stored with float values (0.0 / 1.0)."""
+
+    node = NetworkNode(name="Test Down Alert Node", zone="Zone B", is_active=True)
+    db_session.add(node)
+    db_session.flush()
+
+    record = TelemetryRecord(
+        node_id=node.id,
+        recorded_at=datetime(2026, 11, 19, 9, 0, tzinfo=timezone.utc).isoformat(),
+        latency_ms=None,
+        packet_loss_pct=None,
+        throughput_mbps=None,
+        is_up=False,
+        scenario="live_node_downtime",
+    )
+    db_session.add(record)
+    db_session.flush()
+
+    uptime = evaluate_telemetry_record(db_session, record)["metrics"]["uptime"]
+    alert = process_alert(db_session, node.id, "uptime", uptime)
+    db_session.flush()
+    db_session.expire(alert)
+
+    stored = db_session.get(Alert, alert.id)
+    assert stored.status == "active"
+    assert stored.current_value == UPTIME_DOWN
+    assert stored.threshold == UPTIME_UP
+    assert type(stored.current_value) is float
+    assert type(stored.threshold) is float
+    assert record.is_up is False   # telemetry keeps its Boolean
