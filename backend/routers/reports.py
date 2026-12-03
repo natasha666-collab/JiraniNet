@@ -19,7 +19,11 @@ from backend.models.correlation_record import CorrelationRecord
 from backend.schemas.correlation import CorrelationHistoryResponse
 from backend.schemas.correlation import CorrelationRecordResponse
 from backend.schemas.resident_report import ResidentReportDetail
-from backend.services.resident_identity import get_or_create_live_resident
+from backend.services.resident_identity import (
+    LIVE_RESIDENT_DISPLAY_NAME,
+    find_live_resident,
+    get_or_create_live_resident,
+)
 from backend.services.report_correlation import save_correlation_assessment
 from backend.schemas.resident_report import (
     ResidentReportCreate,
@@ -44,6 +48,7 @@ def submit_resident_report(
 ):
     """Submit a report and immediately assess it against telemetry."""
 
+    # Write path: the resident is created (once) together with the report.
     resident = get_or_create_live_resident(db)
 
     # Prevent duplicate submissions during offline synchronization.
@@ -103,7 +108,11 @@ def get_my_reports(
 ):
     """Return reports belonging only to the authenticated resident."""
 
-    resident = get_or_create_live_resident(db)
+    # Read-only: never creates the resident.
+    resident = find_live_resident(db)
+
+    if resident is None:
+        return []
 
     return (
         db.query(ResidentReport)
@@ -156,9 +165,10 @@ def get_report_correlation_history(
         )
 
     if role == "resident":
-        resident = get_or_create_live_resident(db)
+        # Read-only: never creates the resident.
+        resident = find_live_resident(db)
 
-        if report.resident_id != resident.id:
+        if resident is None or report.resident_id != resident.id:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="You cannot access another resident's report.",
@@ -222,7 +232,16 @@ def get_my_profile(
 ):
     """Return the profile of the authenticated resident only."""
 
-    resident = get_or_create_live_resident(db)
+    # Read-only: never creates the resident. Before the first report the
+    # resident has no record yet, so no id is returned.
+    resident = find_live_resident(db)
+
+    if resident is None:
+        return {
+            "id": None,
+            "display_name": LIVE_RESIDENT_DISPLAY_NAME,
+            "is_demo": True,
+        }
 
     return {
         "id": resident.id,
@@ -254,9 +273,10 @@ def get_report_detail(
         )
 
     if role == "resident":
-        resident = get_or_create_live_resident(db)
+        # Read-only: never creates the resident.
+        resident = find_live_resident(db)
 
-        if report.resident_id != resident.id:
+        if resident is None or report.resident_id != resident.id:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="You cannot access another resident's report.",

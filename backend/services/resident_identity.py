@@ -1,52 +1,52 @@
-"""Server-side resident identity utilities."""
+"""Server-side resident identity utilities.
 
-import hashlib
-import hmac
+The live demo resident has one stable, server-side identity key,
+``live_demo_resident``. It is deliberately NOT derived from the resident
+access token, so rotating JIRANINET_RESIDENT_TOKEN (or signing in with a
+session token) never changes which reports a resident owns. The identity is
+never supplied by the browser.
+
+Two helpers:
+
+* find_live_resident(db): read-only lookup; returns None if the resident has
+  not been created yet. Use it in every read-only endpoint.
+* get_or_create_live_resident(db): creates the resident on first use. Use it
+  only in operations that write anyway (report submission, AI conversations),
+  so the new row is committed together with that write.
+"""
 
 from sqlalchemy.orm import Session
 
-from backend.config import RESIDENT_TOKEN
 from backend.models.resident import Resident
+
+LIVE_RESIDENT_SESSION_ID = "live_demo_resident"
+LIVE_RESIDENT_DISPLAY_NAME = "Live Demo Resident"
 
 
 def get_resident_session_id() -> str:
-    """
-    Derive a stable pseudonymous resident ID from the configured token.
+    """Return the stable identity key of the live demo resident."""
+    return LIVE_RESIDENT_SESSION_ID
 
-    The raw authentication token is never stored or returned.
-    """
 
-    if not RESIDENT_TOKEN:
-        raise RuntimeError(
-            "Resident authentication token is not configured."
-        )
-
-    digest = hmac.new(
-        RESIDENT_TOKEN.encode("utf-8"),
-        b"jiraninet-resident-session",
-        hashlib.sha256,
-    ).hexdigest()
-
-    return f"resident_{digest}"
+def find_live_resident(db: Session) -> Resident | None:
+    """Return the live demo resident, or None. Never writes to the database."""
+    return (
+        db.query(Resident)
+        .filter(Resident.resident_session_id == LIVE_RESIDENT_SESSION_ID)
+        .first()
+    )
 
 
 def get_or_create_live_resident(db: Session) -> Resident:
-    """Retrieve or create the resident associated with the demo login."""
-
-    session_id = get_resident_session_id()
-
-    resident = (
-        db.query(Resident)
-        .filter(Resident.resident_session_id == session_id)
-        .first()
-    )
+    """Return the live demo resident, creating it if needed (write paths only)."""
+    resident = find_live_resident(db)
 
     if resident is not None:
         return resident
 
     resident = Resident(
-        resident_session_id=session_id,
-        display_name="Live Demo Resident",
+        resident_session_id=LIVE_RESIDENT_SESSION_ID,
+        display_name=LIVE_RESIDENT_DISPLAY_NAME,
         is_demo=True,
     )
 

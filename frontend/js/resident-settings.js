@@ -76,8 +76,9 @@ document.addEventListener("DOMContentLoaded", () => {
             document.getElementById("settingsAvatar").textContent =
                 name.charAt(0).toUpperCase();
 
+            // No id until the resident's first report creates the record.
             document.getElementById("settingsResidentId").textContent =
-                `R-${profile.id}`;
+                Number.isInteger(profile.id) ? `R-${profile.id}` : "Assigned with your first report";
 
             document.getElementById("settingsSessionStatus").textContent =
                 "Active";

@@ -232,6 +232,8 @@ class AIService:
             # The demo environment has one administrator identity.
             return 1
 
+        # Write path: every chat stores a conversation and messages, so the
+        # live resident may be created here together with that write.
         resident = get_or_create_live_resident(db)
         return resident.id
 

@@ -69,8 +69,9 @@ document.addEventListener("DOMContentLoaded", () => {
             document.getElementById("profileAvatar").textContent =
                 residentName.charAt(0).toUpperCase();
 
+            // No id until the resident's first report creates the record.
             document.getElementById("profileResidentId").textContent =
-                `R-${profile.id}`;
+                Number.isInteger(profile.id) ? `R-${profile.id}` : "Assigned with your first report";
 
             document.getElementById("profileAccountStatus").textContent =
                 profile.is_demo ? "Demo Account" : "Active Account";
