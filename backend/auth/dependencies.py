@@ -19,7 +19,9 @@ even in a demo context.
 Token flow
 ──────────
 Client sends:   Authorization: Bearer <token>
-Server extracts token, compares against ADMIN_TOKEN and RESIDENT_TOKEN.
+The token is either a signed session token (``jns1.…``, issued by
+POST /api/auth/session; see backend/auth/session_tokens.py) or a master token
+(compared against ADMIN_TOKEN and RESIDENT_TOKEN).
 Returns "admin" or "resident" or raises HTTP 401.
 """
 
@@ -32,6 +34,7 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 bearer_scheme = HTTPBearer(auto_error=False)
 
 from backend.config import ADMIN_TOKEN, RESIDENT_TOKEN
+from backend.auth.session_tokens import is_session_token, verify_session_token
 
 logger = logging.getLogger(__name__)
 
@@ -81,8 +84,38 @@ def get_current_role(
         f"{credentials.scheme} {credentials.credentials}"
     )
 
-    # Use constant-time comparison to prevent timing side-channels.
-    # Both comparisons always run regardless of which token matches first.
+    # Signed browser session token (issued by POST /api/auth/session).
+    if is_session_token(token):
+        payload = verify_session_token(token)
+        if payload is None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Session expired or invalid. Please sign in again.",
+            )
+        return payload["role"]
+
+    role = master_token_role(token)
+    if role is not None:
+        return role
+
+    raise HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Invalid or unrecognised token.",
+    )
+
+
+def master_token_role(token: str) -> Role | None:
+    """
+    Return the role of a master token, or None.
+
+    Uses constant-time comparison to prevent timing side-channels; both
+    comparisons always run regardless of which token matches first.
+    Non-ASCII input is rejected first: hmac.compare_digest raises TypeError
+    for non-ASCII strings, and no master token can contain such characters.
+    """
+    if not isinstance(token, str) or not token.isascii():
+        return None
+
     is_admin = hmac.compare_digest(token, ADMIN_TOKEN) if ADMIN_TOKEN else False
     is_resident = hmac.compare_digest(token, RESIDENT_TOKEN) if RESIDENT_TOKEN else False
 
@@ -90,11 +123,7 @@ def get_current_role(
         return "admin"
     if is_resident:
         return "resident"
-
-    raise HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Invalid or unrecognised token.",
-    )
+    return None
 
 
 def require_admin(role: Role = Depends(get_current_role)) -> Role:  # type: ignore[assignment]

@@ -71,8 +71,8 @@
         window.location.href = "login.html";
     }
 
-    // Returns parsed JSON, or null after redirecting to login on 401/403.
-    // Errors carry .status so callers can show 404 and similar cases clearly.
+    // Returns parsed JSON, or null after redirecting to sign-in on 401.
+    // Errors carry .status so callers can show 403, 404 and similar cases clearly.
     async function fetchJSON(path, options = {}) {
         const token = sessionStorage.getItem(TOKEN_KEY);
 
@@ -89,13 +89,18 @@
             }
         });
 
-        if (response.status === 401 || response.status === 403) {
-            redirectToLogin();
+        // 401: session invalid or expired; cleared everywhere, back to sign-in.
+        // 403: valid session without permission; reported as an error below.
+        if (window.JiraniSession.handleAuthError(response, "admin")) {
             return null;
         }
 
         if (!response.ok) {
-            const error = new Error(`Server returned ${response.status}`);
+            const error = new Error(
+                response.status === 403
+                    ? "You do not have permission for this action."
+                    : `Server returned ${response.status}`
+            );
             error.status = response.status;
             throw error;
         }

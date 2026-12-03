@@ -46,6 +46,8 @@ from backend.services.simulation import NetworkSimulation
 from backend.routers import ai
 from backend.routers import insights
 from backend.routers import simulation as simulation_router
+from backend.routers import auth as auth_router
+from backend.auth.session_tokens import key_status as session_key_status
 
 
 logging.basicConfig(
@@ -80,6 +82,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     """
     # ── Startup ───────────────────────────────────────────────────────────────
     logger.info("JiraniNet starting up …")
+    logger.info("Browser sessions: %s", session_key_status())
 
     logger.info("Initialising database …")
     init_db()
@@ -241,6 +244,7 @@ def create_app() -> FastAPI:
 
     # ── Routers ───────────────────────────────────────────────────────────────
     app.include_router(health.router, prefix="/api")
+    app.include_router(auth_router.router, prefix="/api")
     # Milestone 2+: nodes, alerts, simulation routers
     app.include_router(alerts.router, prefix="/api")
     app.include_router(dashboard.router, prefix="/api")

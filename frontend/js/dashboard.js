@@ -69,9 +69,8 @@ async function loadDashboard(isAutomatic = false, isInitialLoad = false) {
             signal
         });
 
-        if (response.status === 401 || response.status === 403) {
-            sessionStorage.removeItem("jiraninet_admin_token");
-            window.location.replace("login.html");
+        // 401: session invalid or expired (cleared everywhere). 403: permission error.
+        if (window.JiraniSession.handleAuthError(response, "admin")) {
             return;
         }
 

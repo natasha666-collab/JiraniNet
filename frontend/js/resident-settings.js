@@ -59,9 +59,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             });
 
-            if (response.status === 401 || response.status === 403) {
-                sessionStorage.removeItem("jiraninet_resident_token");
-                window.location.replace("resident-login.html");
+            // 401: session invalid or expired (cleared everywhere). 403: permission error.
+            if (window.JiraniSession.handleAuthError(response, "resident")) {
                 return;
             }
 
@@ -115,7 +114,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function logoutResident() {
-        sessionStorage.removeItem("jiraninet_resident_token");
+        // Clears both this tab's session and any remembered session.
+        if (window.JiraniSession) {
+            window.JiraniSession.clear("resident");
+        } else {
+            sessionStorage.removeItem("jiraninet_resident_token");
+        }
         window.location.replace("resident-login.html");
     }
 

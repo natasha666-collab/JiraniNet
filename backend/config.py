@@ -39,6 +39,27 @@ if not RESIDENT_TOKEN:
         "The resident demo token will be empty and authentication will fail."
     )
 
+# ── Browser sessions (signed, expiring session tokens) ────────────────────────
+# The login pages exchange a master token for a signed session token, so the
+# master token is never stored in the browser. See backend/auth/session_tokens.py.
+#
+# JIRANINET_SESSION_SECRET signs the session tokens: at least 32 random
+# characters, never a master token. Changing it signs every browser out.
+# It is REQUIRED when JIRANINET_REQUIRE_SESSION_SECRET=1 or when running on
+# Render (Render sets RENDER=true for every service). Without it there, browser
+# sign-in is disabled (HTTP 503); master tokens still work for API clients.
+# In local development only, a key derived from two strong master tokens is
+# used when the secret is unset.
+SESSION_SECRET: str = os.getenv("JIRANINET_SESSION_SECRET", "").strip()
+SESSION_SECRET_MIN_LENGTH: int = 32
+DERIVED_KEY_MIN_TOKEN_LENGTH: int = 16
+REQUIRE_SESSION_SECRET: bool = (
+    os.getenv("JIRANINET_REQUIRE_SESSION_SECRET", "").strip().lower() in {"1", "true", "yes"}
+    or os.getenv("RENDER", "").strip().lower() == "true"
+)
+SESSION_TTL_HOURS: int = int(os.getenv("JIRANINET_SESSION_TTL_HOURS", "12"))
+REMEMBER_TTL_DAYS: int = int(os.getenv("JIRANINET_REMEMBER_TTL_DAYS", "7"))
+
 # ── AI provider ───────────────────────────────────────────────────────────────
 AI_PROVIDER: str = os.getenv("AI_PROVIDER", "mock").lower()
 AI_API_KEY: str = os.getenv("JIRANINET_AI_API_KEY", "")

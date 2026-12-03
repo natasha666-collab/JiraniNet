@@ -63,6 +63,14 @@
                     </div>
                 </div>
 
+                <div class="remember-me">
+                    <input type="checkbox" id="rememberResident" name="rememberResident">
+                    <label for="rememberResident">Remember me on this device for 7 days</label>
+                </div>
+                <p class="remember-hint">
+                    Use only on a personal device. Sign out to forget it.
+                </p>
+
                 <p id="residentLoginError" class="login-error"
                    role="alert" hidden></p>
 
@@ -88,7 +96,8 @@
         </section>
     </main>
 
-    <script src="js/resident-auth.js"></script>
+    <script src="js/session.js?v=1"></script>
+    <script src="js/resident-auth.js?v=2"></script>
 
 </body>
 </html>

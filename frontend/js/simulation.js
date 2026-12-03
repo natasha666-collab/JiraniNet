@@ -51,9 +51,9 @@ async function api(path, options = {}) {
         body: options.body ? JSON.stringify(options.body) : undefined
     });
 
-    if (response.status === 401 || response.status === 403) {
-        sessionStorage.removeItem("jiraninet_admin_token");
-        window.location.replace("login.html");
+    // 401: session invalid or expired (cleared everywhere). 403: permission
+    // error, shown below with the server's message.
+    if (window.JiraniSession.handleAuthError(response, "admin")) {
         throw new Error("Session expired.");
     }
 

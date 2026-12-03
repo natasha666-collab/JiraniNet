@@ -15,6 +15,11 @@ from sqlalchemy.pool import StaticPool
 import os
 os.environ["JIRANINET_ADMIN_TOKEN"] = "test-admin-token"
 os.environ["JIRANINET_RESIDENT_TOKEN"] = "test-resident-token"
+# Browser sessions are signed with a dedicated secret, as in production.
+# This value is a fixed, non-secret test value.
+os.environ["JIRANINET_SESSION_SECRET"] = "test-session-secret-not-for-production-0123456789"
+os.environ.pop("JIRANINET_REQUIRE_SESSION_SECRET", None)
+os.environ.pop("RENDER", None)
 
 import pytest
 

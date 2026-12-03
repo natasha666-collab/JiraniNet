@@ -11,14 +11,10 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
     }
 
+    // 401: session invalid or expired (cleared everywhere, back to sign-in).
+    // 403: valid session without permission; handled as an error by the caller.
     async function handleUnauthorized(response) {
-        if (response.status === 401 || response.status === 403) {
-            sessionStorage.removeItem("jiraninet_resident_token");
-            window.location.replace("resident-login.html");
-            return true;
-        }
-
-        return false;
+        return window.JiraniSession.handleAuthError(response, "resident");
     }
 
     // Load reports belonging to the signed-in resident.

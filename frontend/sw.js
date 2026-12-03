@@ -1,4 +1,4 @@
-const CACHE_NAME = "jiraninet-static-v11";
+const CACHE_NAME = "jiraninet-static-v12";
 
 const STATIC_ASSETS = [
     "/",
@@ -11,6 +11,7 @@ const STATIC_ASSETS = [
     "/my-reports.html",
     "/offline-reports.html",
     "/css/style.css",
+    "/js/session.js",
     "/js/resident-auth.js",
     "/js/resident-dashboard.js",
     "/js/resident-profile.js",

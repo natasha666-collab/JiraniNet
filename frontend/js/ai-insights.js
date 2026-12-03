@@ -32,9 +32,8 @@ async function apiRequest(endpoint) {
         }
     });
 
-    if (response.status === 401 || response.status === 403) {
-        sessionStorage.removeItem("jiraninet_admin_token");
-        window.location.replace("login.html");
+    // 401: session invalid or expired (cleared everywhere). 403: permission error.
+    if (window.JiraniSession.handleAuthError(response, "admin")) {
         throw new Error("Administrator session expired. Redirecting to login.");
     }
 

@@ -285,10 +285,17 @@
 
             thinking.remove();
 
-            if (res.status === 401 || res.status === 403) {
+            // 401: the session is invalid or expired. Clear it everywhere (no
+            // redirect mid-conversation). 403: valid session, action not allowed.
+            if (res.status === 401) {
+                if (window.JiraniSession) {
+                    window.JiraniSession.handleAuthError(res, PAGE_ROLE, { redirect: false });
+                }
                 addMessage('bot', 'Jirani can no longer see your session, so it has gone back to haunting the login page.', {
                     link: { href: CONFIG.loginPage, label: 'Sign in again' }
                 });
+            } else if (res.status === 403) {
+                addMessage('bot', 'Jirani is not available for this account.');
             } else if (res.status === 400) {
                 addMessage('bot', 'Type a question first, then I will float over to the data.');
             } else if (!res.ok) {

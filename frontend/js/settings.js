@@ -129,8 +129,11 @@ function checkAdminSession() {
     const badge = document.getElementById("sessionBadge");
 
     if (token) {
-        status.textContent = "Administrator token is present in this browser session.";
-        badge.textContent = "Token present";
+        const remembered = window.JiraniSession && window.JiraniSession.isRemembered("admin");
+        status.textContent = remembered
+            ? "Signed in. This device remembers your session until it expires or you sign out."
+            : "Signed in for this browser tab.";
+        badge.textContent = remembered ? "Remembered" : "Signed in";
     } else {
         status.textContent = "No administrator session found. Please log in again.";
         badge.textContent = "No session";
@@ -156,9 +159,8 @@ async function loadAIConfiguration() {
             }
         });
 
-        if (response.status === 401 || response.status === 403) {
-            sessionStorage.removeItem("jiraninet_admin_token");
-            window.location.replace("login.html");
+        // 401: session invalid or expired (cleared everywhere). 403: permission error.
+        if (window.JiraniSession.handleAuthError(response, "admin")) {
             return;
         }
 
@@ -180,6 +182,11 @@ async function loadAIConfiguration() {
 }
 
 function logoutAdmin() {
-    sessionStorage.removeItem("jiraninet_admin_token");
+    // Clears both this tab's session and any remembered session.
+    if (window.JiraniSession) {
+        window.JiraniSession.clear("admin");
+    } else {
+        sessionStorage.removeItem("jiraninet_admin_token");
+    }
     window.location.href = "login.html";
 }
